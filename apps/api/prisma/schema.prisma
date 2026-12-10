@@ -1,0 +1,8 @@
+// Prisma schema — models added in WO-020
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

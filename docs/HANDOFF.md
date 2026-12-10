@@ -8,6 +8,8 @@
 
 You are building an **Event Ticket Booking System** (NestJS + TypeScript + PostgreSQL + Prisma backend; React + Vite + Tailwind frontend) for an Incubyte TDD assessment. The full spec and backlog live in `docs/WORKORDERS.md`. You will be told **one Work Order (WO-xxx) at a time**. Do only that WO. Do not scope-creep into later WOs.
 
+**Conventions come from `docs/API-CONTRACT.md` — copy shapes verbatim, invent nothing.** If `docs/WORKORDERS.md` and `docs/API-CONTRACT.md` disagree, the contract wins. Every endpoint field name, response shape, status code, and error code is pinned there.
+
 ## The rules you must follow (hard requirements — grading depends on them)
 
 1. **Strict Red-Green-Refactor, with separate commits:**

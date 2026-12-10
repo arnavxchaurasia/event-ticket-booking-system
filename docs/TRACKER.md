@@ -4,7 +4,7 @@
 > **Build WOs in order within a phase; respect `Depends on` in `docs/WORKORDERS.md`.**
 
 ## Phase 0 — Scaffolding
-- [ ] 🟢 WO-001 Repo + conventions bootstrap
+- [x] 🟢 WO-001 Repo + conventions bootstrap
 - [ ] 🟢 WO-002 Backend scaffold (NestJS + Prisma + Postgres)
 - [ ] 🟢 WO-003 Test harness (Testcontainers)
 - [ ] 🟢 WO-004 CI pipeline
@@ -71,4 +71,4 @@
 ### Review log (fill as Claude reviews)
 | WO | Reviewed | Verdict | Notes |
 |----|----------|---------|-------|
-|    |          |         |       |
+| WO-001 | 2026-12-10 | PASS (after fix) | Blocking bug caught: .env.example was gitignored. Fixed via WO-001-FIX (+ CONTRIBUTING, env aligned, Node 20). Process risk: prompts/ log must be the RAW builder export, not a summary. |
