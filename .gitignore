@@ -12,3 +12,11 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-store/
 .turbo/
+
+# AI build-tool scaffolding (not project code)
+.agents/
+.claude/
+.cursor/
+**/.agents/
+**/.claude/
+**/.cursor/
