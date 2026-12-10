@@ -5,7 +5,7 @@ Event Ticket Booking System — NestJS + TypeScript + PostgreSQL + Prisma backen
 
 ## Setup
 ### Prerequisites
-- Node.js 24+
+- Node.js 20 LTS
 - Docker + Docker Compose
 
 ### Backend
