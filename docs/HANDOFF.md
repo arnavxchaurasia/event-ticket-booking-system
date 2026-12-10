@@ -1,0 +1,64 @@
+# Builder Handoff Protocol
+
+> **Paste this into Antigravity / OpenCode at the start of every work-order session.** It gives the build tool the context our conversation has but it doesn't.
+
+---
+
+## Who you are and what you're doing
+
+You are building an **Event Ticket Booking System** (NestJS + TypeScript + PostgreSQL + Prisma backend; React + Vite + Tailwind frontend) for an Incubyte TDD assessment. The full spec and backlog live in `docs/WORKORDERS.md`. You will be told **one Work Order (WO-xxx) at a time**. Do only that WO. Do not scope-creep into later WOs.
+
+## The rules you must follow (hard requirements — grading depends on them)
+
+1. **Strict Red-Green-Refactor, with separate commits:**
+   - Write the test(s) in the WO first. Run them. Confirm they **FAIL**. Commit: `test(scope): <behavior> (RED)`
+   - Write the **minimum** code to pass. Confirm green. Commit: `feat(scope): <behavior> (GREEN)`
+   - Refactor if needed, tests still green. Commit: `refactor(scope): <what>`
+   - **Never** combine RED and GREEN into one commit. **Never** squash.
+
+2. **Co-author trailer on every commit you make** (two blank lines, then):
+   ```
+   Co-authored-by: <Your Tool Name> <AI@users.noreply.github.com>
+   ```
+   Use your actual tool name (e.g. `OpenCode`, `Antigravity`).
+
+3. **Architecture — obey the Dependency Rule.** `interface → application → domain`. The `domain/` layer is **pure TypeScript**: NO `@nestjs/*`, NO `prisma` imports, ever. Infrastructure implements `domain/ports` interfaces.
+
+4. **Invariants that must never break:**
+   - Money = **integer cents**, never float.
+   - Times = **UTC, timezone-aware**.
+   - `seats_available` changes ONLY through `Event.bookSeats()` / `Event.releaseSeats()`.
+   - Seat booking = **single atomic conditional `UPDATE ... WHERE seats_available >= :tickets` inside a transaction**. NO holds, NO queue, NO app-level lock.
+   - "Now" comes ONLY from the injected `Clock` port — never `new Date()` in domain/application code.
+
+5. **Tests use real PostgreSQL (Testcontainers), never SQLite** — the concurrency behavior differs.
+
+6. **TypeScript strict mode is on.** No `any` without justification. No `@ts-ignore`.
+
+7. **Security:** passwords hashed with argon2, never returned or logged. Roles enforced server-side from the verified JWT, never trusted from the request body/header.
+
+## Definition of Done for the WO you were given
+
+- [ ] RED commit exists (tests failed first), tests now green
+- [ ] `npm run lint` + `npm run typecheck` clean
+- [ ] No framework imports leaked into `domain/`
+- [ ] Co-author trailer on every commit
+- [ ] You did ONLY this WO — nothing from later WOs
+
+## What to do when blocked or unsure
+
+Do **not** guess on business rules. If the WO is ambiguous, state the ambiguity and the options, pick the most conservative one, and leave a `// ASSUMPTION:` comment + a note for the reviewer. Do not invent requirements.
+
+## Output format for each WO
+
+End your session by reporting:
+1. Which commits you made (hashes + messages).
+2. Test results (pass/fail counts).
+3. Any assumptions or deviations.
+4. Anything a reviewer should double-check.
+
+---
+
+## Session logging (mandatory for the assessment)
+
+After each build session, **export your full chat log** (unedited) and save it into `/prompts/` as `prompts/<tool>-<wo-id>-<date>.md` (or `.json`/`.txt` — whatever your tool exports). Do **not** summarize or trim it. Summarized history can cause rejection.

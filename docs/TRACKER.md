@@ -1,0 +1,74 @@
+# Progress Tracker
+
+> Tick each WO as it lands. `[ ]` todo · `[~]` in progress · `[x]` done. 🔴 = send to Claude for review. 🟢 = builder-only.
+> **Build WOs in order within a phase; respect `Depends on` in `docs/WORKORDERS.md`.**
+
+## Phase 0 — Scaffolding
+- [ ] 🟢 WO-001 Repo + conventions bootstrap
+- [ ] 🟢 WO-002 Backend scaffold (NestJS + Prisma + Postgres)
+- [ ] 🟢 WO-003 Test harness (Testcontainers)
+- [ ] 🟢 WO-004 CI pipeline
+
+## Phase 1 — Domain layer 🔴 (review whole phase)
+- [ ] 🔴 WO-010 Money
+- [ ] 🔴 WO-011 TicketQuantity
+- [ ] 🔴 WO-012 EventCode
+- [ ] 🔴 WO-013 Email
+- [ ] 🔴 WO-014 Clock port + SystemClock
+- [ ] 🔴 WO-015 Event entity
+- [ ] 🔴 WO-016 Booking entity
+- **→ Claude review checkpoint #1**
+
+## Phase 2 — Persistence
+- [ ] 🟢 WO-020 Prisma schema + constraints
+- [ ] 🔴 WO-021 Repositories + mappers
+
+## Phase 3 — Auth
+- [ ] 🟢 WO-030 Register
+- [ ] 🟢 WO-031 Login + JWT
+- [ ] 🔴 WO-032 Auth + Roles guards
+- [ ] 🟢 WO-033 Admin bootstrap
+- **→ Claude review checkpoint #4 (guards)**
+
+## Phase 4 — Events
+- [ ] 🟢 WO-040 Create event
+- [ ] 🟢 WO-041 List upcoming
+- [ ] 🔴 WO-042 Search (trigram + cursor pagination)
+- [ ] 🟢 WO-043 Update event
+- [ ] 🟢 WO-044 Delete event
+- [ ] 🟢 WO-045 Add seats
+
+## Phase 5 — Bookings 🔴 (review whole phase — THE graded area)
+- [ ] 🔴 WO-050 Book tickets (atomic)
+- [ ] 🔴 WO-051 Concurrency test (20 vs 10 seats)
+- [ ] 🟢 WO-052 My bookings
+- [ ] 🔴 WO-053 Cancel booking
+- **→ Claude review checkpoint #2 + #3 (booking + cancel correctness)**
+
+## Phase 6 — Cross-cutting
+- [ ] 🔴 WO-060 Error contract + exception filter
+- [ ] 🟢 WO-061 Rate limiting + helmet + CORS
+- [ ] 🟢 WO-062 Validation DTOs sweep
+- [ ] 🟢 WO-063 Observability (pino + health)
+
+## Phase 7 — Frontend
+- [ ] 🟢 WO-070 FE scaffold
+- [ ] 🟢 WO-071 Auth pages
+- [ ] 🟢 WO-072 Dashboard + search/filter
+- [ ] 🔴 WO-073 Booking modal + optimistic update
+- [ ] 🟢 WO-074 My Bookings + cancel
+- [ ] 🟢 WO-075 Admin UI
+
+## Phase 8 — Docs & polish
+- [ ] 🟢 WO-080 ADRs (5)
+- [ ] 🟢 WO-081 README (My AI Usage, setup, screenshots, test report)
+- [ ] 🟢 WO-082 Mutation testing (Stryker)
+- [ ] 🟢 WO-083 Deploy
+- **→ Claude review checkpoint #6 (read git log for RGR + co-author trailers)**
+
+---
+
+### Review log (fill as Claude reviews)
+| WO | Reviewed | Verdict | Notes |
+|----|----------|---------|-------|
+|    |          |         |       |
