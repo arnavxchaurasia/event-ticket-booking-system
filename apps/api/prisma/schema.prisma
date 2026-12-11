@@ -1,8 +1,75 @@
-// Prisma schema — models added in WO-020
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum UserRole {
+  user
+  admin
+}
+
+enum EventCategory {
+  concert
+  conference
+  sports
+  theatre
+  other
+}
+
+enum BookingStatus {
+  confirmed
+  cancelled
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         UserRole  @default(user)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  bookings     Booking[]
+
+  @@map("users")
+}
+
+model Event {
+  id               String        @id @default(uuid()) @db.Uuid
+  eventCode        String        @unique @map("event_code")
+  name             String
+  venue            String
+  category         EventCategory
+  startsAt         DateTime      @map("starts_at") @db.Timestamptz(3)
+  ticketPriceCents Int           @map("ticket_price_cents")
+  seatsAvailable   Int           @map("seats_available")
+  seatsTotal       Int           @map("seats_total")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  bookings         Booking[]
+
+  @@index([category])
+  @@index([startsAt])
+  @@index([ticketPriceCents])
+  @@index([category, startsAt])
+  @@map("events")
+}
+
+model Booking {
+  id              String        @id @default(uuid()) @db.Uuid
+  userId          String        @map("user_id") @db.Uuid
+  eventId         String        @map("event_id") @db.Uuid
+  tickets         Int
+  totalPriceCents Int           @map("total_price_cents")
+  status          BookingStatus @default(confirmed)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  cancelledAt     DateTime?     @map("cancelled_at") @db.Timestamptz(3)
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([eventId])
+  @@map("bookings")
 }
