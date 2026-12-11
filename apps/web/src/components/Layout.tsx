@@ -29,7 +29,7 @@ export function Layout() {
             <span className="w-8 h-8 rounded-input bg-accent text-accent-ink flex items-center justify-center">
               <Ticket className="w-4 h-4" />
             </span>
-            <span>Stubhouse</span>
+            <span className="hidden sm:inline">Stubhouse</span>
           </Link>
 
           <nav className="flex items-center gap-2 sm:gap-3" aria-label="Main">
