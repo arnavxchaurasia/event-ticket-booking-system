@@ -33,7 +33,7 @@ Located repo at `C:\Users\arnav\OneDrive\Desktop\Incubyte`.
 Read `docs/wo/WO-001-FIX.md`, `docs/HANDOFF.md`, `docs/TRACKER.md`, `.gitignore`, `.env.example`, and `README.md`.
 Applied all four fixes from `docs/wo/WO-001-FIX.md`:
 1. `.gitignore`: added `!.env.example` after `.env.*`.
-2. `.env.example`: updated `DATABASE_URL` (`booking:booking@localhost:5432/booking`), `JWT_EXPIRES_IN="1h"`, and added `PORT=3000` and `CORS_ORIGIN="http://localhost:5173"`.
+2. `.env.example`: updated `DATABASE_URL` (`booking:[REDACTED]@localhost:5432/booking`), `JWT_EXPIRES_IN="1h"`, and added `PORT=3000` and `CORS_ORIGIN="http://localhost:5173"`.
 3. `CONTRIBUTING.md`: created with RGR commit discipline, mandatory `Co-authored-by:` trailer, raw `prompts/` logging, and architecture pointers.
 4. `README.md`: changed `Node.js 24+` to `Node.js 20 LTS`.
 
