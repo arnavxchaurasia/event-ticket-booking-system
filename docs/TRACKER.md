@@ -68,6 +68,8 @@
 
 ---
 
+| WO-020–021 | 2026-12-11 | PASS (after fixes) | 2 real blockers found + fixed: (1) Prisma 7 requires a driver adapter — PrismaService + specs used the removed `datasourceUrl`, so the app couldn't connect; added @prisma/adapter-pg. (2) `@db.Uuid` ids rejected readable fixture ids — switched to text ids. Now 53 unit + 9 integration green; CHECK constraints verified enforced. Also: builder's history rewrite had dropped orchestrator commits + untracked package-lock — re-committed. |
+
 ### Review log (fill as Claude reviews)
 | WO | Reviewed | Verdict | Notes |
 |----|----------|---------|-------|
