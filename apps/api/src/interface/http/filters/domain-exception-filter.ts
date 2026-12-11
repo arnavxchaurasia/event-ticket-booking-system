@@ -4,12 +4,26 @@ import { EmailTakenError } from '../../../domain/errors/email-taken.error.js';
 import { InvalidPasswordError } from '../../../domain/errors/invalid-password.error.js';
 import { InvalidCredentialsError } from '../../../domain/errors/invalid-credentials.error.js';
 import { InvalidEmailError } from '../../../domain/errors/invalid-email.error.js';
+import { InvalidEventCodeError } from '../../../domain/errors/invalid-event-code.error.js';
+import { InvalidMoneyError } from '../../../domain/errors/invalid-money.error.js';
+import { EventCodeTakenError } from '../../../domain/errors/event-code-taken.error.js';
+import { EventNotFoundError } from '../../../domain/errors/event-not-found.error.js';
+import { EventHasBookingsError } from '../../../domain/errors/event-has-bookings.error.js';
+import { EventStartsInPastError } from '../../../domain/errors/event-starts-in-past.error.js';
+import { InsufficientSeatsError } from '../../../domain/errors/insufficient-seats.error.js';
 
 const MAP: Array<{ type: new (...a: any[]) => DomainError; status: number; code: string }> = [
   { type: EmailTakenError, status: HttpStatus.CONFLICT, code: 'EMAIL_TAKEN' },
   { type: InvalidPasswordError, status: HttpStatus.BAD_REQUEST, code: 'VALIDATION_ERROR' },
   { type: InvalidEmailError, status: HttpStatus.BAD_REQUEST, code: 'VALIDATION_ERROR' },
+  { type: InvalidEventCodeError, status: HttpStatus.BAD_REQUEST, code: 'VALIDATION_ERROR' },
+  { type: InvalidMoneyError, status: HttpStatus.BAD_REQUEST, code: 'VALIDATION_ERROR' },
   { type: InvalidCredentialsError, status: HttpStatus.UNAUTHORIZED, code: 'UNAUTHORIZED' },
+  { type: EventCodeTakenError, status: HttpStatus.CONFLICT, code: 'EVENT_CODE_TAKEN' },
+  { type: EventNotFoundError, status: HttpStatus.NOT_FOUND, code: 'EVENT_NOT_FOUND' },
+  { type: EventHasBookingsError, status: HttpStatus.CONFLICT, code: 'EVENT_HAS_BOOKINGS' },
+  { type: EventStartsInPastError, status: HttpStatus.BAD_REQUEST, code: 'VALIDATION_ERROR' },
+  { type: InsufficientSeatsError, status: HttpStatus.BAD_REQUEST, code: 'VALIDATION_ERROR' },
 ];
 
 @Catch(DomainError, HttpException)
@@ -18,7 +32,16 @@ export class DomainExceptionFilter implements ExceptionFilter {
     const res = host.switchToHttp().getResponse();
     if (error instanceof HttpException) {
       const status = error.getStatus();
-      const code = status === HttpStatus.UNAUTHORIZED ? 'UNAUTHORIZED' : status === HttpStatus.FORBIDDEN ? 'FORBIDDEN' : 'ERROR';
+      const code =
+        status === HttpStatus.UNAUTHORIZED
+          ? 'UNAUTHORIZED'
+          : status === HttpStatus.FORBIDDEN
+            ? 'FORBIDDEN'
+            : status === HttpStatus.BAD_REQUEST
+              ? 'VALIDATION_ERROR'
+              : status === HttpStatus.NOT_FOUND
+                ? 'NOT_FOUND'
+                : 'ERROR';
       res.status(status).json({ error: { code, message: error.message } });
       return;
     }

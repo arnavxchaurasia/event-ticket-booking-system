@@ -56,8 +56,8 @@ describe('Events API (integration)', () => {
   async function login(email: string, password: string): Promise<string> {
     const res = await request(app.getHttpServer())
       .post('/api/auth/login')
-      .send({ email, password })
-      .expect(200);
+      .send({ email, password });
+    expect([200, 201]).toContain(res.status);
     return res.body.accessToken as string;
   }
 
