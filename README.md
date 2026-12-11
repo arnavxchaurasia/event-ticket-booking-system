@@ -73,7 +73,7 @@ npm run build              # production build in dist/
 | Backend Integration (`apps/api`, Testcontainers Postgres 16) | `npm run test:int` | **All integration suites green** (includes 20-on-10 concurrency & double-cancel race) |
 | Backend Typecheck & Lint (`apps/api`) | `npm run typecheck && npm run lint` | **0 errors, 0 warnings** (`oxlint --type-aware`) |
 | Mutation Testing (`apps/api` domain + services) | `npm run test:mutation` | **81.95% total / 84.50% covered** (218/266 mutants killed; 40 error-message string literals & 8 getter/rehydrate mutants left alive) |
-| Frontend Unit/Component (`apps/web`, Vitest + RTL) | `npm run test` | **8 files, 24 tests passed** |
+| Frontend Unit/Component (`apps/web`, Vitest + RTL) | `npm run test` | **8 files, 25 tests passed** |
 | Frontend Lint, Typecheck & Build (`apps/web`) | `npm run lint && npm run typecheck && npm run build` | **0 errors** (`eslint` with `react-hooks` + `tsc -b` + `vite build`) |
 
 ### Bundle Code-Splitting (`WO-091`)
@@ -89,8 +89,8 @@ npm run build              # production build in dist/
   - **Claude** acted as **orchestrator, architect, and reviewer**: authored the per-phase work orders (`docs/wo/PHASE-*.md`), `docs/API-CONTRACT.md`, the frontend design skill (`docs/frontend-design-SKILL.md`), and the correctness-critical RED specs (`auth.service.spec.ts`, `events.service.spec.ts`, `event-search.int.spec.ts`, `bookings.service.spec.ts`, `booking-concurrency.int.spec.ts`, and admin atomic write-path specs).
   - **Antigravity** and **Kilo Code (Nemotron)** acted as **builders**, implementing each work order under strict Red-Green-Refactor (`RED` test commit → `GREEN` implementation commit) and documenting architectural decisions.
 - **Reflection:**
-  Separating the spec/review role from the builder role caught real production issues early—for example, Prisma 7 requiring `@prisma/adapter-pg` instead of `datasourceUrl`, `JwtModule.register` reading `JWT_SECRET` at import time before test env setup, and `eslint-plugin-react-hooks` catching impure `Date.now()` calls during React render. Running real PostgreSQL via Testcontainers in every integration suite ensured concurrency and `pg_trgm` behavior were verified against the actual database engine rather than mocks.
-- **Raw Session Logs:** Stored unedited in `prompts/`.
+  Separating the spec/review role from the builder role caught real production issues early—for example, Prisma 7 requiring `@prisma/adapter-pg` instead of `datasourceUrl`, `JwtModule.register` reading `JWT_SECRET` at import time before test env setup, and `eslint-plugin-react-hooks` catching impure `Date.now()` calls during React render. A final conformance audit by the reviewer also caught the implementation drifting from its own `docs/API-CONTRACT.md` (event update shipped as `PATCH` and add-seats as `/seats { count }` instead of the contracted `PUT` and `/add-seats { seats }`), and a missing admin "update event" form—both reconciled before submission. Running real PostgreSQL via Testcontainers in every integration suite ensured concurrency and `pg_trgm` behavior were verified against the actual database engine rather than mocks.
+- **Raw Session Logs:** Stored in `prompts/` as exported by each tool. Per the brief's allowance, only credentials and personal data were redacted (email, JWT tokens, the dev `JWT_SECRET`, the demo password, and local DB credentials); the conversation history is otherwise intact.
 
 ## Screenshots
 
