@@ -70,6 +70,8 @@
 
 | WO-020–021 | 2026-12-11 | PASS (after fixes) | 2 real blockers found + fixed: (1) Prisma 7 requires a driver adapter — PrismaService + specs used the removed `datasourceUrl`, so the app couldn't connect; added @prisma/adapter-pg. (2) `@db.Uuid` ids rejected readable fixture ids — switched to text ids. Now 53 unit + 9 integration green; CHECK constraints verified enforced. Also: builder's history rewrite had dropped orchestrator commits + untracked package-lock — re-committed. |
 
+| WO-030–033 | 2026-12-11 | PASS (after 3 fixes) | Phase 3 auth. Builder labelled it GREEN but never ran the integration lane — 3 real e2e blockers: (1) `UserRepository` wired with `useClass`, so Nest couldn't inject `PrismaService` into the plain-class repo → `this.prisma` undefined (fixed with a factory + `inject:[PrismaService]`); (2) `JwtModule.register` captured `JWT_SECRET` at import time → "secretOrPrivateKey must have a value" (fixed to `registerAsync`); (3) `POST /auth/login` returned 201 not 200 (added `@HttpCode(OK)`). Security review clean: role can't be set via body (whitelist+forbidNonWhitelisted → 400; register forces 'user'), RolesGuard reads role from verified token, no user enumeration, domain pure. Now unit 74 + int 36 green, typecheck+lint clean. NOTE: builder raced into Phase 4 concurrently before Phase 3 was verified. |
+
 ### Review log (fill as Claude reviews)
 | WO | Reviewed | Verdict | Notes |
 |----|----------|---------|-------|
