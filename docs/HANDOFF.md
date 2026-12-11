@@ -44,6 +44,16 @@ You are building an **Event Ticket Booking System** (NestJS + TypeScript + Postg
      ```
    - Entity/row ids are plain **text strings** (not DB uuids). Generate ids with `crypto.randomUUID()` in services; tests may use readable ids like `'user-1'`.
 
+5. 🧪 **"GREEN" is not green until the INTEGRATION lane passes.** A unit-green commit is not done. Before every `(GREEN)` commit on anything with a controller, repo, guard, module, or migration, run **`npm run test` AND `npm run test:int` AND `npm run typecheck` AND `npm run lint`** — all green. The integration lane (real Postgres) is what catches DI-wiring, env-timing, status-code and SQL bugs that unit tests pass straight over. If `test:int` is red, the WO is not done. (Phase 3 shipped three 500-level bugs because only the unit lane was run — see `docs/wo/PHASE-3-FIXES.md`.)
+
+6. 🔌 **Wire plain-class repos/adapters through a FACTORY provider.** Our repos take their dependency as a constructor argument (`constructor(private prisma: PrismaClient)`) so they stay unit-testable — Nest cannot auto-resolve that type-only param. Always:
+   ```ts
+   { provide: 'EventRepository',
+     useFactory: (prisma: PrismaService) => new PrismaEventRepository(prisma),
+     inject: [PrismaService] }
+   ```
+   Never `useClass` a plain class with an un-injectable constructor param (it silently injects `undefined`). Anything read from `process.env` for a provider must be read at init via `registerAsync`/`useFactory`, never captured in a top-level `Module.register({...})`.
+
 3. **Architecture — obey the Dependency Rule.** `interface → application → domain`. The `domain/` layer is **pure TypeScript**: NO `@nestjs/*`, NO `prisma` imports, ever. Infrastructure implements `domain/ports` interfaces.
 
 4. **Invariants that must never break:**
