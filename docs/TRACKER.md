@@ -20,8 +20,8 @@
 - **→ Claude review checkpoint #1**
 
 ## Phase 2 — Persistence
-- [ ] 🟢 WO-020 Prisma schema + constraints
-- [ ] 🔴 WO-021 Repositories + mappers
+- [x] 🟢 WO-020 Prisma schema + constraints
+- [x] 🔴 WO-021 Repositories + mappers
 
 ## Phase 3 — Auth
 - [ ] 🟢 WO-030 Register
