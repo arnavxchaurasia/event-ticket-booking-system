@@ -8,6 +8,7 @@ import {
 import { AlertCircle, Minus, Plus, Ticket, X } from 'lucide-react';
 import { ApiError, apiRequest } from '../lib/api.ts';
 import { formatCents, formatDateTime } from '../lib/format.ts';
+import { useNow } from '../lib/useNow.ts';
 import type { BookingDto, EventDto, EventPageDto } from '../types/api.ts';
 
 interface BookingModalProps {
@@ -23,7 +24,8 @@ export function BookingModal({ event, onClose }: BookingModalProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
-  const hasStarted = new Date(event.startsAt).getTime() <= Date.now();
+  const now = useNow();
+  const hasStarted = new Date(event.startsAt).getTime() <= now;
   const soldOut = event.seatsAvailable <= 0;
   const unavailable = hasStarted || soldOut;
 

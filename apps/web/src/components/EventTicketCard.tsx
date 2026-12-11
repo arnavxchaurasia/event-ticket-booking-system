@@ -1,5 +1,6 @@
 import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { formatCents, formatEventDate, formatEventTime } from '../lib/format.ts';
+import { useNow } from '../lib/useNow.ts';
 import type { EventDto } from '../types/api.ts';
 
 interface EventTicketCardProps {
@@ -32,7 +33,8 @@ export function EventTicketCard({
   featured = false,
   onBook,
 }: EventTicketCardProps) {
-  const hasStarted = new Date(event.startsAt).getTime() <= Date.now();
+  const now = useNow();
+  const hasStarted = new Date(event.startsAt).getTime() <= now;
   const soldOut = event.seatsAvailable <= 0;
   const disabled = hasStarted || soldOut;
   const badge = seatBadge(event.seatsAvailable, hasStarted);

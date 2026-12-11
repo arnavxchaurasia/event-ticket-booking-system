@@ -4,10 +4,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, Calendar, MapPin, Ticket, XCircle } from 'lucide-react';
 import { ApiError, apiRequest } from '../lib/api.ts';
 import { formatCents, formatDateTime } from '../lib/format.ts';
+import { useNow } from '../lib/useNow.ts';
 import type { BookingDto, EventDto, EventPageDto } from '../types/api.ts';
 
 export function MyBookingsPage() {
   const queryClient = useQueryClient();
+  const now = useNow();
   const [cancelError, setCancelError] = useState<string | null>(null);
 
   const bookingsQuery = useQuery({
@@ -156,7 +158,7 @@ export function MyBookingsPage() {
             {bookings.map((booking) => {
               const event = eventMap.get(booking.eventId);
               const hasStarted = event
-                ? new Date(event.startsAt).getTime() <= Date.now()
+                ? new Date(event.startsAt).getTime() <= now
                 : false;
               const canCancel = booking.status === 'confirmed' && !hasStarted;
 
