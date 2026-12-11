@@ -19,6 +19,7 @@
     "test:watch": "vitest --config ./vitest.config.ts",
     "test:int": "vitest run --config ./vitest.config.integration.ts",
     "test:all": "npm run test && npm run test:int",
+    "test:mutation": "stryker run",
     "db:seed": "node --import tsx prisma/seed.ts"
   },
   "dependencies": {
@@ -46,6 +47,8 @@
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.0.1",
     "@prisma/prisma7": "^7.10.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@testcontainers/postgresql": "^12.2.2",
     "@types/argon2": "^0.14.1",
     "@types/express": "^5.0.0",
