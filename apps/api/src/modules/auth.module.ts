@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import type { StringValue } from 'ms';
 import { AuthController } from '../interface/http/auth.controller.js';
@@ -9,6 +10,8 @@ import { Argon2PasswordHasher } from '../infrastructure/security/argon2-password
 import { JwtTokenSigner } from '../infrastructure/security/jwt-token-signer.js';
 import { UuidIdGenerator } from '../infrastructure/security/uuid-id-generator.js';
 import { SystemClock } from '../infrastructure/clock/system-clock.js';
+import { JwtAuthGuard } from '../interface/http/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../interface/http/guards/roles.guard.js';
 
 @Module({
   imports: [
@@ -26,6 +29,8 @@ import { SystemClock } from '../infrastructure/clock/system-clock.js';
     { provide: 'TokenSigner', useClass: JwtTokenSigner },
     { provide: 'IdGenerator', useClass: UuidIdGenerator },
     { provide: 'Clock', useClass: SystemClock },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
   exports: [AuthService],
 })

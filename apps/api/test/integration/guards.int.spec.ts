@@ -15,7 +15,7 @@ import { Test } from '@nestjs/testing';
 import { AppModule } from '../../src/app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 import { DomainExceptionFilter } from '../../src/interface/http/filters/domain-exception-filter.js';
-import * as request from 'supertest';
+import request from 'supertest';
 
 /**
  * RED integration spec authored by the orchestrator (Claude). DO NOT MODIFY.
