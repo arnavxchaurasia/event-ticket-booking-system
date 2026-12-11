@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
-import { APP_FILTER } from "@nestjs/core";
+import { APP_FILTER, APP_GUARD } from "@nestjs/core";
+import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
 import { HealthController } from "./health/health.controller.js";
@@ -11,6 +12,7 @@ import { DomainExceptionFilter } from "./interface/http/filters/domain-exception
 
 @Module({
   imports: [
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
     PrismaModule,
     AuthModule,
     EventsModule,
@@ -19,6 +21,7 @@ import { DomainExceptionFilter } from "./interface/http/filters/domain-exception
   controllers: [AppController, HealthController],
   providers: [
     AppService,
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_FILTER, useClass: DomainExceptionFilter },
   ],
 })

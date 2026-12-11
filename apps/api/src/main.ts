@@ -1,11 +1,14 @@
 import { NestFactory } from "@nestjs/core";
 import { ValidationPipe } from "@nestjs/common";
+import helmet from "helmet";
 import { AppModule } from "./app.module.js";
 import { DomainExceptionFilter } from "./interface/http/filters/domain-exception-filter.js";
+import { createCorsOptions } from "./interface/http/cors.js";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix("api");
+  app.use(helmet());
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -14,9 +17,7 @@ async function bootstrap() {
     }),
   );
   app.useGlobalFilters(new DomainExceptionFilter());
-  app.enableCors({
-    origin: process.env.CORS_ORIGIN ?? "http://localhost:5173",
-  });
+  app.enableCors(createCorsOptions());
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();
