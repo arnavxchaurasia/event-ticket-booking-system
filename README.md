@@ -34,6 +34,7 @@ npm run prisma:seed
 ## My AI Usage
 
 ## Design Decisions & Assumptions
+- **Event search (`pg_trgm`):** `name` and `venue` use PostgreSQL `pg_trgm` GIN indexes (`events_name_trgm`, `events_venue_trgm` in migration `20261211170000_add_event_search_indexes`). Verified with `EXPLAIN` (`SET enable_seqscan = off; EXPLAIN SELECT id, name FROM events WHERE name ILIKE '%rock%'` → `Bitmap Index Scan on events_name_trgm`).
 
 ## Test Report
 
