@@ -94,4 +94,29 @@ npm run build              # production build in dist/
 
 ## Screenshots
 
-*(Capture desktop 1280px and mobile 375px views of the Events grid, Booking Modal, My Bookings, and Admin Console when running locally with `npm run dev`.)*
+### Events dashboard
+Asymmetric ticket-stub grid with live, colour-coded seat availability (green = plenty, amber = running low, red = sold out).
+
+![Events dashboard — desktop](docs/screenshots/events-desktop.jpg)
+
+### Booking modal
+Focus-trapped dialog with a ticket stepper capped at availability, a live total, and an optimistic confirm that rolls back on a server rejection.
+
+![Booking modal](docs/screenshots/booking-modal.jpg)
+
+### My Bookings
+The signed-in user's reservations with status chips; Cancel appears only on confirmed, not-yet-started bookings.
+
+![My Bookings](docs/screenshots/my-bookings.jpg)
+
+### Admin console (admin only)
+Publish events, add seats, and remove unbooked listings. Hidden from normal users, and the API enforces the role regardless.
+
+![Admin console](docs/screenshots/admin-console.jpg)
+
+### Responsive (mobile, 375px)
+Single-column layout with an accessible hamburger menu (`aria-expanded`/`aria-controls`, Esc to close, focus management).
+
+| Events | Menu |
+| --- | --- |
+| ![Events — mobile](docs/screenshots/events-mobile.jpg) | ![Mobile menu](docs/screenshots/mobile-menu.jpg) |
