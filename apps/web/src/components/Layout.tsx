@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LogOut, ShieldCheck, Ticket } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
+import { ErrorBoundary } from './ErrorBoundary.tsx';
 
 export function Layout() {
   const { isAuthenticated, isAdmin, logout } = useAuth();
@@ -82,7 +83,9 @@ export function Layout() {
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        <Outlet />
+        <ErrorBoundary>
+          <Outlet />
+        </ErrorBoundary>
       </main>
     </div>
   );
