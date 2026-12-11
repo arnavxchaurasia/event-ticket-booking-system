@@ -97,7 +97,7 @@ prompts/                    Raw AI chat logs
 **Depends on:** WO-002
 **Goal:** Unit tests run fast in-memory; integration tests run against a **real Postgres** via Testcontainers.
 **Steps:**
-- Configure the test runner (Jest is NestJS default; Vitest acceptable — pick one, document it).
+- Test runner is **Vitest** (locked in API-CONTRACT.md). Configure it.
 - Unit test config: no DB, pure domain/application tests.
 - Integration config: Testcontainers spins a throwaway `postgres:16`, runs Prisma migrations against it, tears down after.
 - A trivial passing unit test + a trivial integration test that connects to the container and runs `SELECT 1`.

@@ -17,6 +17,11 @@ yarn-error.log*
 .agents/
 .claude/
 .cursor/
+.devin/
 **/.agents/
 **/.claude/
 **/.cursor/
+**/.devin/
+
+# Build artifacts
+*.tsbuildinfo

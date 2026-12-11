@@ -13,10 +13,11 @@
 | Backend | NestJS + TypeScript (strict) |
 | ORM | Prisma |
 | DB | PostgreSQL 16 |
-| Test runner | **Jest** + Supertest + Testcontainers |
+| Test runner | **Vitest** + Supertest + Testcontainers (integration tests run with NO file parallelism) |
 | Password hash | argon2 |
 | Auth | JWT access token only (no refresh) |
-| Lint/format | ESLint + Prettier |
+| Lint/format | **oxlint** (`--type-aware`) + Prettier |
+| Module system | **ESM** (`.js` extension on relative imports, top-level await) |
 
 ---
 

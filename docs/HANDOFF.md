@@ -12,11 +12,12 @@ You are building an **Event Ticket Booking System** (NestJS + TypeScript + Postg
 
 ## The rules you must follow (hard requirements — grading depends on them)
 
-1. **Strict Red-Green-Refactor, with separate commits:**
-   - Write the test(s) in the WO first. Run them. Confirm they **FAIL**. Commit: `test(scope): <behavior> (RED)`
-   - Write the **minimum** code to pass. Confirm green. Commit: `feat(scope): <behavior> (GREEN)`
+1. **Strict Red-Green-Refactor, with separate commits — IN ORDER, PER WORK ORDER:**
+   - Write the test(s) in the WO first. Run them. Confirm they **FAIL**. **Commit the failing test NOW, before writing any implementation:** `test(scope): <behavior> (RED)`
+   - THEN write the **minimum** code to pass. Confirm green. Commit: `feat(scope): <behavior> (GREEN)`
    - Refactor if needed, tests still green. Commit: `refactor(scope): <what>`
    - **Never** combine RED and GREEN into one commit. **Never** squash.
+   - 🚨 **CRITICAL — the #1 graded thing is that the git history shows tests arriving BEFORE their implementation.** Do the RED commit → GREEN commit cycle for EACH work order, one at a time, in that order. **Do NOT implement several WOs and then commit all the specs at the end** — that inverts the history and fails the TDD grade. When specs are pre-written for you (authored by the orchestrator), your FIRST action per WO is still to commit that spec as RED (confirm it fails first) before you implement. If you ever have uncommitted spec files sitting next to finished implementations, you have already broken the rule — stop and commit the spec as RED before continuing.
 
 2. **Co-author trailer on every commit you make** (two blank lines, then):
    ```
