@@ -192,7 +192,7 @@ describe('Events API (integration)', () => {
       .expect(201);
 
     const updated = await request(app.getHttpServer())
-      .patch(`/api/events/${created.body.id}`)
+      .put(`/api/events/${created.body.id}`)
       .set('Authorization', `Bearer ${token}`)
       .send({ name: 'Rock Night II', priceCents: 6500 })
       .expect(200);
@@ -200,9 +200,9 @@ describe('Events API (integration)', () => {
     expect(updated.body.priceCents).toBe(6500);
 
     const withSeats = await request(app.getHttpServer())
-      .post(`/api/events/${created.body.id}/seats`)
+      .post(`/api/events/${created.body.id}/add-seats`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ count: 25 })
+      .send({ seats: 25 })
       .expect(200);
     expect(withSeats.body.seatsTotal).toBe(225);
     expect(withSeats.body.seatsAvailable).toBe(225);

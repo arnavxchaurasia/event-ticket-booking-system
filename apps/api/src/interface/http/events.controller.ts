@@ -6,8 +6,8 @@ import {
   Get,
   HttpCode,
   Param,
-  Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import { EventsService } from '../../application/events/events.service.js';
@@ -123,7 +123,7 @@ export class EventsController {
     return toEventResponse(event);
   }
 
-  @Patch(':id')
+  @Put(':id')
   @Roles('admin')
   async update(@Param('id') id: string, @Body() dto: UpdateEventDto): Promise<EventResponse> {
     const event = await this.events.updateEvent(id, {
@@ -144,11 +144,11 @@ export class EventsController {
     await this.events.deleteEvent(id);
   }
 
-  @Post(':id/seats')
+  @Post(':id/add-seats')
   @Roles('admin')
   @HttpCode(200)
   async addSeats(@Param('id') id: string, @Body() dto: AddSeatsDto): Promise<EventResponse> {
-    const event = await this.events.addSeats(id, dto.count);
+    const event = await this.events.addSeats(id, dto.seats);
     return toEventResponse(event);
   }
 }
