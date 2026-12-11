@@ -13,7 +13,7 @@ import argon2 from 'argon2';
 import { Writable } from 'node:stream';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { LoggerModule } from 'nestjs-pino';
+import { PARAMS_PROVIDER_TOKEN } from 'nestjs-pino';
 import request from 'supertest';
 import { AppModule } from '../../src/app.module.js';
 import { DomainExceptionFilter } from '../../src/interface/http/filters/domain-exception-filter.js';
@@ -36,15 +36,13 @@ describe('Observability (WO-063 integration)', () => {
     });
 
     const moduleRef = await Test.createTestingModule({
-      imports: [
-        AppModule,
-        LoggerModule.forRoot({
-          pinoHttp: createPinoHttpOptions(sink),
-        }),
-      ],
-    }).compile();
+      imports: [AppModule],
+    })
+      .overrideProvider(PARAMS_PROVIDER_TOKEN)
+      .useValue({ pinoHttp: createPinoHttpOptions(sink) })
+      .compile();
 
-    app = moduleRef.createNestApplication({ bufferLogs: true });
+    app = moduleRef.createNestApplication();
     app.setGlobalPrefix('api');
     app.useGlobalPipes(
       new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
@@ -100,7 +98,7 @@ describe('Observability (WO-063 integration)', () => {
 
     const parsed = logLines
       .flatMap((chunk) => chunk.trim().split('\n'))
-      .filter(Boolean)
+      .filter((line) => line.startsWith('{'))
       .map((line) => JSON.parse(line) as Record<string, unknown>);
 
     expect(parsed.some((entry) => (entry.req as { id?: string } | undefined)?.id === 'req-trace-123')).toBe(true);
