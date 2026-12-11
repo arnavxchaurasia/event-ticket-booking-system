@@ -377,15 +377,19 @@ Load/guard past-event via the domain `Event.bookSeats()` + Clock where practical
 
 # PHASE 8 — Docs, proof, polish
 
+> Detailed WO: **`docs/wo/PHASE-8-docs.md`**. Do this phase AFTER Phase 9 (screenshots).
+
 ### WO-080 🟢 ADRs
 **Depends on:** key decisions made
+**ADR-001, ADR-004, ADR-006 are already authored (orchestrator) in `docs/adr/`.** Builder writes ADR-002/003/005.
 **Write these records in `docs/adr/`:**
-- ADR-001: PostgreSQL + atomic conditional UPDATE for seat concurrency (why not holds, not queues, not app locks).
+- ADR-001: PostgreSQL + atomic conditional UPDATE for seat concurrency (why not holds, not queues, not app locks). ✅ done
+- ADR-006: REST over GraphQL — considered and rejected. ✅ done
 - ADR-002: Rich domain model + value objects + Dependency Rule.
 - ADR-003: Scale posture — rate-limit now; cache carefully (never seat counts); read replicas → date-partitioning → sharding **thresholds**; edge only the static frontend. Documented-and-rejected.
-- ADR-004: Delete-with-bookings = block (409).
+- ADR-004: Delete-with-bookings = block (409). ✅ done
 - ADR-005: JWT stateless + argon2 + admin bootstrap.
-**Done when:** 5 short ADRs committed.
+**Done when:** 6 short ADRs committed (001/004/006 done; 002/003/005 remain).
 
 ### WO-081 🟢 README (the deliverable)
 **Depends on:** most of the above
@@ -398,6 +402,27 @@ Load/guard past-event via the domain `Event.bookSeats()` + Clock where practical
 ### WO-083 🟢 Deploy (brownie points)
 **Depends on:** everything green
 **Steps:** frontend → Vercel/Netlify (edge static); API + Postgres → Railway/Render/Fly; env wired; live link in README. **Done when:** live URL works.
+
+---
+
+# PHASE 9 — Frontend hardening & test coverage
+
+> Detailed WO: **`docs/wo/PHASE-9-frontend-hardening.md`**. From the live FE review. Do WO-090–093 before WO-094, and this phase BEFORE Phase 8 screenshots.
+
+### WO-090 🟢 App ErrorBoundary
+**Steps:** class ErrorBoundary around the router shell → branded fallback (ticket motif + reset), no white screen. **Tests (RED):** throwing child → fallback; reset re-renders. **Done when:** render errors show the fallback and recover.
+
+### WO-091 🟢 Route code-splitting (lazy + Suspense)
+**Steps:** `React.lazy` the pages (at least Admin + MyBookings) + a branded Suspense fallback; keep Layout + Events eager. **Done when:** build emits per-route chunks (report before/after gzip); lazy routes load cleanly.
+
+### WO-092 🟢 Real ESLint (replace tsc-only lint)
+**Steps:** eslint + @typescript-eslint + eslint-plugin-react-hooks (+ jsx-a11y) flat config; `lint` runs ESLint; fix all violations (esp. exhaustive-deps). **Done when:** `npm run lint` runs ESLint clean with react-hooks active.
+
+### WO-093 🟢 Mobile nav (accessible hamburger)
+**Steps:** `< md` collapse nav + auth into a hamburger menu (aria-expanded/controls, Esc + outside-click close, keyboard + focus management); `≥ md` current nav. **Tests (RED):** toggle flips aria-expanded; Esc closes. **Done when:** no overflow at 360–375px in anon/user/admin.
+
+### WO-094 🔴 Frontend test coverage (CLAUDE-REVIEW)
+**Steps:** RTL behavior specs (RED first) for EventsPage (debounce/states/pagination), Login/Register (validation + API errors), EventTicketCard (seat badge + disabled logic), MyBookings (optimistic cancel + rollback), AdminPage (gated + endpoints). Mock the network. **Done when:** each component has green behavior tests; 🔴 reviewer checks EventsPage states + MyBookings rollback.
 
 ---
 

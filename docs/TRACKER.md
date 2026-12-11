@@ -59,9 +59,16 @@
 - [ ] 🟢 WO-074 My Bookings + cancel
 - [ ] 🟢 WO-075 Admin UI
 
-## Phase 8 — Docs & polish
-- [ ] 🟢 WO-080 ADRs (5)
-- [ ] 🟢 WO-081 README (My AI Usage, setup, screenshots, test report)
+## Phase 9 — Frontend hardening & test coverage
+- [ ] 🟢 WO-090 App ErrorBoundary (branded fallback)
+- [ ] 🟢 WO-091 Route code-splitting (lazy + Suspense)
+- [ ] 🟢 WO-092 Real ESLint (replace tsc-only lint)
+- [ ] 🟢 WO-093 Mobile nav (accessible hamburger)
+- [ ] 🔴 WO-094 Frontend test coverage (RTL, the 1-of-9 gap)
+
+## Phase 8 — Docs & polish (do AFTER Phase 9)
+- [~] 🟢 WO-080 ADRs (6) — 001/004/006 done (orchestrator); 002/003/005 remain
+- [ ] 🟢 WO-081 README (My AI Usage, setup, screenshots, test report) ⚠️ + RAW prompts/
 - [ ] 🟢 WO-082 Mutation testing (Stryker)
 - [ ] 🟢 WO-083 Deploy
 - **→ Claude review checkpoint #6 (read git log for RGR + co-author trailers)**
