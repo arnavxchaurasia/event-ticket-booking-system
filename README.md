@@ -65,6 +65,12 @@ npm run dev                # http://localhost:5173
 npm run build              # production build in dist/
 ```
 
+## Deployment
+
+A [`render.yaml`](./render.yaml) blueprint provisions Postgres + the API + the static SPA on
+[Render](https://render.com) from this repo in one step. Full walkthrough (including any
+Postgres + Node host) in [`DEPLOY.md`](./DEPLOY.md).
+
 ## Test Report
 
 | Suite | Command | Result |
