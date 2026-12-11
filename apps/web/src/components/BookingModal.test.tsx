@@ -35,12 +35,12 @@ function renderWithClient(event: EventDto, queryClient?: QueryClient) {
       },
     });
   const onClose = vi.fn();
-  render(
+  const result = render(
     <QueryClientProvider client={client}>
       <BookingModal event={event} onClose={onClose} />
     </QueryClientProvider>,
   );
-  return { client, onClose };
+  return { ...result, client, onClose };
 }
 
 describe('BookingModal (WO-073)', () => {
