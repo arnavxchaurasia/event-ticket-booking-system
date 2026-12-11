@@ -25,6 +25,25 @@ You are building an **Event Ticket Booking System** (NestJS + TypeScript + Postg
    ```
    Use your actual tool name (e.g. `OpenCode`, `Antigravity`).
 
+3. 🚫 **GIT HISTORY IS APPEND-ONLY. NEVER rewrite it.**
+   - Do **NOT** run `git rebase`, `git reset --hard`, `git commit --amend`, `git push --force`, squash, reorder, or any "clean up commits" / "tidy history" operation.
+   - Only ever ADD new commits on top. The existing history (including commits authored by other tools or the orchestrator) must stay exactly as-is.
+   - Rewriting history has already **silently deleted orchestrator commits and un-tracked `package-lock.json`** on this project. If you think history needs fixing, STOP and report it — do not touch it.
+   - Never delete or re-track files you didn't change in this work order.
+
+4. 🔌 **Prisma 7 uses a DRIVER ADAPTER — not a connection string.**
+   - `new PrismaClient()` with no adapter, or options like `url` / `datasources` / `datasourceUrl`, will FAIL at runtime.
+   - In app code, inject the existing `PrismaService` (it already wires the adapter). Do NOT construct `PrismaClient` yourself in app code.
+   - In integration tests, construct it like this:
+     ```ts
+     import { PrismaClient } from '@prisma/client';
+     import { PrismaPg } from '@prisma/adapter-pg';
+     const prisma = new PrismaClient({
+       adapter: new PrismaPg({ connectionString: inject('databaseUrl') }),
+     });
+     ```
+   - Entity/row ids are plain **text strings** (not DB uuids). Generate ids with `crypto.randomUUID()` in services; tests may use readable ids like `'user-1'`.
+
 3. **Architecture — obey the Dependency Rule.** `interface → application → domain`. The `domain/` layer is **pure TypeScript**: NO `@nestjs/*`, NO `prisma` imports, ever. Infrastructure implements `domain/ports` interfaces.
 
 4. **Invariants that must never break:**
