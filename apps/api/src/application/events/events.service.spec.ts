@@ -32,6 +32,12 @@ class FakeEventRepository implements EventRepository {
   async update(event: Event): Promise<void> {
     this.events.set(event.id, event);
   }
+  async addSeats(id: string, count: number): Promise<boolean> {
+    const e = this.events.get(id);
+    if (!e) return false;
+    e.addSeats(count);
+    return true;
+  }
   async delete(id: string): Promise<void> {
     this.events.delete(id);
   }
@@ -44,7 +50,7 @@ class FakeEventRepository implements EventRepository {
     }
     return null;
   }
-  async hasConfirmedBookings(eventId: string): Promise<boolean> {
+  async hasBookings(eventId: string): Promise<boolean> {
     return (this.bookingCounts.get(eventId) ?? 0) > 0;
   }
   // DB-shaped — exercised in the integration spec, not here.

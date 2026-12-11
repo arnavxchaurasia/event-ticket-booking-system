@@ -24,11 +24,16 @@ export interface EventSearchFilters {
 
 export interface EventRepository {
   create(event: Event): Promise<void>;
+  /** Persists mutable metadata only — never the seat counters. */
   update(event: Event): Promise<void>;
+  /** Atomically adds `count` to seats_available and seats_total. Returns false if no such event. */
+  addSeats(id: string, count: number): Promise<boolean>;
+  /** Deletes the event; throws EventHasBookingsError if any booking row references it. */
   delete(id: string): Promise<void>;
   findById(id: string): Promise<Event | null>;
   findByEventCode(code: EventCode): Promise<Event | null>;
-  hasConfirmedBookings(eventId: string): Promise<boolean>;
+  /** True if the event has any booking row (confirmed or cancelled). */
+  hasBookings(eventId: string): Promise<boolean>;
   listUpcoming(req: PageRequest & { now: Date }): Promise<EventPage>;
   search(filters: EventSearchFilters, page: PageRequest): Promise<EventPage>;
 }

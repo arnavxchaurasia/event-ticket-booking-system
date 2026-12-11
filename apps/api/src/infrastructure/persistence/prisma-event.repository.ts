@@ -7,6 +7,7 @@ import type {
 } from '../../domain/ports/event-repository.js';
 import type { Event } from '../../domain/entities/event.js';
 import type { EventCode } from '../../domain/value-objects/event-code.js';
+import { EventHasBookingsError } from '../../domain/errors/event-has-bookings.error.js';
 import { toDomainEvent } from './event.mapper.js';
 
 export class PrismaEventRepository implements EventRepository {
@@ -31,6 +32,9 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   async update(event: Event): Promise<void> {
+    // Metadata only. The seat counters (seats_available / seats_total) are owned
+    // by the atomic booking / cancel / addSeats paths — writing them here from a
+    // possibly-stale read would clobber a concurrent booking's decrement.
     await this.prisma.event.update({
       where: { id: event.id },
       data: {
@@ -40,15 +44,34 @@ export class PrismaEventRepository implements EventRepository {
         category: event.category,
         startsAt: event.startsAt,
         ticketPriceCents: event.price.toCents(),
-        seatsAvailable: event.seatsAvailable,
-        seatsTotal: event.seatsTotal,
         updatedAt: event.updatedAt,
       },
     });
   }
 
+  async addSeats(id: string, count: number): Promise<boolean> {
+    // Atomic delta — mirrors the booking path, so concurrent adds and a racing
+    // booking decrement can never lose each other.
+    const affected = await this.prisma.$executeRaw`
+      UPDATE "events"
+         SET "seats_available" = "seats_available" + ${count},
+             "seats_total"     = "seats_total" + ${count},
+             "updated_at"      = now()
+       WHERE "id" = ${id}`;
+    return affected > 0;
+  }
+
   async delete(id: string): Promise<void> {
-    await this.prisma.event.delete({ where: { id } });
+    try {
+      await this.prisma.event.delete({ where: { id } });
+    } catch (e) {
+      // FK Restrict backstop: a booking landed between the service's check and
+      // this delete (TOCTOU). Translate it into a clean domain error, not a 500.
+      if (e && typeof e === 'object' && 'code' in e && (e as { code: unknown }).code === 'P2003') {
+        throw new EventHasBookingsError('Event has bookings and cannot be deleted');
+      }
+      throw e;
+    }
   }
 
   async findById(id: string): Promise<Event | null> {
@@ -63,10 +86,10 @@ export class PrismaEventRepository implements EventRepository {
     return row ? toDomainEvent(row) : null;
   }
 
-  async hasConfirmedBookings(eventId: string): Promise<boolean> {
-    const count = await this.prisma.booking.count({
-      where: { eventId, status: 'confirmed' },
-    });
+  async hasBookings(eventId: string): Promise<boolean> {
+    // Any booking row (confirmed or cancelled) — matches the FK Restrict scope,
+    // so the pre-check and the DB constraint agree on what blocks a delete.
+    const count = await this.prisma.booking.count({ where: { eventId } });
     return count > 0;
   }
 

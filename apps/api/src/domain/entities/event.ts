@@ -63,10 +63,19 @@ export class Event {
     this._seatsAvailable += quantity.value;
   }
 
-  addSeats(count: number): void {
+  /**
+   * Validates a seat delta without mutating. The application layer calls this
+   * before persisting the delta atomically (so it never read-modify-writes the
+   * whole row and clobbers a concurrent booking's decrement).
+   */
+  static assertValidSeatDelta(count: number): void {
     if (!Number.isSafeInteger(count) || count < 1) {
       throw new InsufficientSeatsError(`Invalid seat count to add: ${count}`);
     }
+  }
+
+  addSeats(count: number): void {
+    Event.assertValidSeatDelta(count);
     this._seatsTotal += count;
     this._seatsAvailable += count;
   }

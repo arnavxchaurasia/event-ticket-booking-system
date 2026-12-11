@@ -101,18 +101,25 @@ export class EventsService {
   async deleteEvent(id: string): Promise<void> {
     const current = await this.events.findById(id);
     if (!current) throw new EventNotFoundError('Event not found');
-    if (await this.events.hasConfirmedBookings(id)) {
+    if (await this.events.hasBookings(id)) {
       throw new EventHasBookingsError('Event has bookings and cannot be deleted');
     }
+    // The repo's delete also catches the FK violation (TOCTOU backstop) and
+    // throws EventHasBookingsError, so a booking that lands after this check
+    // still surfaces a clean 409 rather than a 500.
     await this.events.delete(id);
   }
 
   async addSeats(id: string, count: number): Promise<Event> {
     const current = await this.events.findById(id);
     if (!current) throw new EventNotFoundError('Event not found');
-    current.addSeats(count);
-    await this.events.update(current);
-    return current;
+    Event.assertValidSeatDelta(count);
+    // Persist the delta atomically — never a read-modify-write of the whole row.
+    const applied = await this.events.addSeats(id, count);
+    if (!applied) throw new EventNotFoundError('Event not found'); // deleted concurrently
+    const refreshed = await this.events.findById(id);
+    if (!refreshed) throw new EventNotFoundError('Event not found');
+    return refreshed;
   }
 
   async getById(id: string): Promise<Event> {
