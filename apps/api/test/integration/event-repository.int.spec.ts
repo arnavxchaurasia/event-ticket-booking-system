@@ -8,6 +8,7 @@ import {
   beforeEach,
 } from 'vitest';
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaEventRepository } from '../../src/infrastructure/persistence/prisma-event.repository.js';
 import { Event } from '../../src/domain/entities/event.js';
 import { Money } from '../../src/domain/value-objects/money.js';
@@ -31,7 +32,9 @@ let prisma: PrismaClient;
 let repo: PrismaEventRepository;
 
 beforeAll(() => {
-  prisma = new PrismaClient({ datasourceUrl: inject('databaseUrl') });
+  prisma = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: inject('databaseUrl') }),
+  });
   repo = new PrismaEventRepository(prisma);
 });
 
