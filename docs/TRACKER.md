@@ -74,6 +74,8 @@
 
 | WO-050–053 | 2026-12-11 | PASS (clean, first try) | 🔴 THE GRADED CORE. Atomic booking verified: single conditional `UPDATE events SET seats_available = seats_available - :n WHERE id=:id AND seats_available >= :n` via parameterized `$executeRaw` in a `$transaction`, `affected===0`→InsufficientSeatsError→rollback. No SELECT-then-UPDATE, no lock/hold/queue — correct at READ COMMITTED (UPDATE re-checks WHERE on the locked row). Concurrency spec (20-on-10 → exactly 10, seats=0) passed **3/3** consecutive runs. Cancel: `WHERE status='confirmed'` flip → seats returned exactly once; concurrent double-cancel proven. Security: book/cancel/me identity from verified token (@CurrentUser), never body; no leaks. unit 84 + int 47 green, typecheck+lint clean. No fixes needed — builder applied HANDOFF rules 5/6 correctly this time. |
 
+| WO-060–063 | 2026-12-11 | PASS (clean, no fixes) | Cross-cutting. Error filter `@Catch()` broad: complete domain MAP, HttpExceptions (guard 401/403, validation 400, throttler 429) rendered in the same `{error:{code,message}}` envelope with field messages, unknown→500 generic `INTERNAL` (logged server-side, no leak). Rate limiting via @nestjs/throttler (login/register 10/60s → 429, proven). helmet + CORS allowlist from CORS_ORIGINS (not origin:true). pino structured logs with request-id, redacts authorization header + password/passwordHash. Validation sweep: global whitelist+forbidNonWhitelisted. unit 84 + int 60 green, typecheck+lint clean. Minor hardening note: redact list could also cover accessToken (response bodies aren't logged, low risk). Backend Phases 0–6 complete and submission-ready. |
+
 ### Review log (fill as Claude reviews)
 | WO | Reviewed | Verdict | Notes |
 |----|----------|---------|-------|
