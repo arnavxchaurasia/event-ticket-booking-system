@@ -24,6 +24,12 @@ class StubEventRepository implements EventRepository {
   async update(event: Event): Promise<void> {
     this.events.set(event.id, event);
   }
+  async addSeats(id: string, count: number): Promise<boolean> {
+    const e = this.events.get(id);
+    if (!e) return false;
+    e.addSeats(count);
+    return true;
+  }
   async delete(id: string): Promise<void> {
     this.events.delete(id);
   }
@@ -36,7 +42,7 @@ class StubEventRepository implements EventRepository {
     }
     return null;
   }
-  async hasConfirmedBookings(): Promise<boolean> {
+  async hasBookings(): Promise<boolean> {
     return false;
   }
   async listUpcoming(req: PageRequest & { now: Date }): Promise<EventPage> {
