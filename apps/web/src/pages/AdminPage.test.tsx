@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -83,7 +83,7 @@ describe('AdminPage & AdminRoute (WO-094)', () => {
       if (path === '/events' && init?.method === 'POST') {
         return Promise.resolve({ ...sampleEvent, id: 'evt-2', eventCode: 'NEW-1', name: 'New Show' });
       }
-      if (path === '/events/evt-1/seats' && init?.method === 'POST') {
+      if (path === '/events/evt-1/add-seats' && init?.method === 'POST') {
         return Promise.resolve({ ...sampleEvent, seatsTotal: 120, seatsAvailable: 100 });
       }
       if (path === '/events/evt-1' && init?.method === 'DELETE') {
@@ -120,5 +120,42 @@ describe('AdminPage & AdminRoute (WO-094)', () => {
     // Delete event
     await user.click(screen.getByRole('button', { name: /delete rock night/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Event deleted');
+  });
+
+  it('updates an event via PUT from the inline edit form', async () => {
+    const user = userEvent.setup();
+    let putBody: unknown;
+    mockApiRequest.mockImplementation((path: string, init?: RequestInit) => {
+      if (path.startsWith('/events?')) {
+        return Promise.resolve({ data: [sampleEvent], nextCursor: null });
+      }
+      if (path === '/events/evt-1' && init?.method === 'PUT') {
+        putBody = JSON.parse(String(init?.body));
+        return Promise.resolve({ ...sampleEvent, name: 'Rock Night Deluxe', priceCents: 7500 });
+      }
+      return Promise.resolve({});
+    });
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <AdminPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText('Rock Night')).toBeInTheDocument();
+
+    // Open inline edit form, change the name, save
+    await user.click(screen.getByRole('button', { name: /edit rock night/i }));
+    const editForm = await screen.findByRole('form', { name: /edit event rock night/i });
+    const nameInput = within(editForm).getByLabelText(/event name/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Rock Night Deluxe');
+    await user.click(within(editForm).getByRole('button', { name: /save changes/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Updated "Rock Night Deluxe"');
+    expect((putBody as { name: string }).name).toBe('Rock Night Deluxe');
   });
 });

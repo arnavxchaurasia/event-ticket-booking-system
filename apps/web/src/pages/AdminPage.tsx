@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, CheckCircle2, Plus, Trash2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { ApiError, apiRequest } from '../lib/api.ts';
 import { formatCents, formatDateTime } from '../lib/format.ts';
 import {
@@ -32,6 +32,25 @@ export function AdminPage() {
     text: string;
   } | null>(null);
   const [seatInputs, setSeatInputs] = useState<Record<string, string>>({});
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState<{
+    name: string;
+    venue: string;
+    category: EventCategory;
+    priceDollars: string;
+    startsAt: string;
+  }>({ name: '', venue: '', category: 'concert', priceDollars: '', startsAt: '' });
+
+  function startEditing(evt: EventDto) {
+    setEditingId(evt.id);
+    setEditForm({
+      name: evt.name,
+      venue: evt.venue,
+      category: evt.category,
+      priceDollars: (evt.priceCents / 100).toFixed(2),
+      startsAt: evt.startsAt.slice(0, 16),
+    });
+  }
 
   const eventsQuery = useQuery({
     queryKey: ['events', 'admin'],
@@ -77,9 +96,9 @@ export function AdminPage() {
 
   const addSeatsMutation = useMutation({
     mutationFn: ({ id, count }: { id: string; count: number }) =>
-      apiRequest<EventDto>(`/events/${id}/seats`, {
+      apiRequest<EventDto>(`/events/${id}/add-seats`, {
         method: 'POST',
-        body: JSON.stringify({ count }),
+        body: JSON.stringify({ seats: count }),
       }),
     onSuccess: (updated) => {
       setBanner({
@@ -107,6 +126,31 @@ export function AdminPage() {
       setBanner({
         type: 'err',
         text: err instanceof ApiError ? err.message : 'Failed to delete event.',
+      });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id }: { id: string }) =>
+      apiRequest<EventDto>(`/events/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          name: editForm.name.trim(),
+          venue: editForm.venue.trim(),
+          category: editForm.category,
+          startsAt: new Date(editForm.startsAt).toISOString(),
+          priceCents: Math.round(Number(editForm.priceDollars) * 100),
+        }),
+      }),
+    onSuccess: (updated) => {
+      setBanner({ type: 'ok', text: `Updated "${updated.name}".` });
+      setEditingId(null);
+      void queryClient.invalidateQueries({ queryKey: ['events'] });
+    },
+    onError: (err) => {
+      setBanner({
+        type: 'err',
+        text: err instanceof ApiError ? err.message : 'Failed to update event.',
       });
     },
   });
@@ -292,54 +336,166 @@ export function AdminPage() {
           {events.map((evt) => (
             <div
               key={evt.id}
-              className="p-4 sm:p-5 rounded-card bg-surface border border-line flex flex-col md:flex-row md:items-center justify-between gap-4"
+              className="rounded-card bg-surface border border-line"
             >
-              <div>
-                <p className="text-xs font-mono text-text-dim">{evt.eventCode}</p>
-                <h3 className="font-display text-lg font-bold text-text">{evt.name}</h3>
-                <p className="text-xs text-text-dim">
-                  {evt.venue} · {formatDateTime(evt.startsAt)} ·{' '}
-                  {formatCents(evt.priceCents)} · {evt.seatsAvailable}/
-                  {evt.seatsTotal} seats
-                </p>
+              <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs font-mono text-text-dim">{evt.eventCode}</p>
+                  <h3 className="font-display text-lg font-bold text-text">{evt.name}</h3>
+                  <p className="text-xs text-text-dim">
+                    {evt.venue} · {formatDateTime(evt.startsAt)} ·{' '}
+                    {formatCents(evt.priceCents)} · {evt.seatsAvailable}/
+                    {evt.seatsTotal} seats
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="number"
+                    min={1}
+                    aria-label={`Add seats for ${evt.name}`}
+                    placeholder="+Seats"
+                    value={seatInputs[evt.id] ?? ''}
+                    onChange={(e) =>
+                      setSeatInputs((s) => ({ ...s, [evt.id]: e.target.value }))
+                    }
+                    className="w-24 px-3 py-1.5 rounded-input bg-surface-2 border border-line text-sm text-text"
+                  />
+                  <button
+                    type="button"
+                    disabled={addSeatsMutation.isPending}
+                    onClick={() => {
+                      const count = Number(seatInputs[evt.id] ?? 0);
+                      if (Number.isInteger(count) && count >= 1) {
+                        addSeatsMutation.mutate({ id: evt.id, count });
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-input border border-line bg-surface-2 hover:border-text-dim text-xs font-semibold"
+                  >
+                    Add seats
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      editingId === evt.id ? setEditingId(null) : startEditing(evt)
+                    }
+                    aria-label={`Edit ${evt.name}`}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-input border border-line bg-surface-2 hover:border-text-dim text-xs font-semibold"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deleteMutation.isPending}
+                    onClick={() => deleteMutation.mutate(evt.id)}
+                    aria-label={`Delete ${evt.name}`}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-input border border-stop/40 bg-stop/10 text-stop text-xs font-semibold hover:bg-stop/20"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="number"
-                  min={1}
-                  aria-label={`Add seats for ${evt.name}`}
-                  placeholder="+Seats"
-                  value={seatInputs[evt.id] ?? ''}
-                  onChange={(e) =>
-                    setSeatInputs((s) => ({ ...s, [evt.id]: e.target.value }))
-                  }
-                  className="w-24 px-3 py-1.5 rounded-input bg-surface-2 border border-line text-sm text-text"
-                />
-                <button
-                  type="button"
-                  disabled={addSeatsMutation.isPending}
-                  onClick={() => {
-                    const count = Number(seatInputs[evt.id] ?? 0);
-                    if (Number.isInteger(count) && count >= 1) {
-                      addSeatsMutation.mutate({ id: evt.id, count });
-                    }
+              {editingId === evt.id && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    updateMutation.mutate({ id: evt.id });
                   }}
-                  className="px-3 py-1.5 rounded-input border border-line bg-surface-2 hover:border-text-dim text-xs font-semibold"
+                  aria-label={`Edit event ${evt.name}`}
+                  className="border-t border-line p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
                 >
-                  Add seats
-                </button>
-                <button
-                  type="button"
-                  disabled={deleteMutation.isPending}
-                  onClick={() => deleteMutation.mutate(evt.id)}
-                  aria-label={`Delete ${evt.name}`}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-input border border-stop/40 bg-stop/10 text-stop text-xs font-semibold hover:bg-stop/20"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Delete</span>
-                </button>
-              </div>
+                  <div>
+                    <label htmlFor={`edit-name-${evt.id}`} className="block text-xs font-medium text-text-dim mb-1.5">
+                      Event Name
+                    </label>
+                    <input
+                      id={`edit-name-${evt.id}`}
+                      type="text"
+                      value={editForm.name}
+                      onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-input bg-surface-2 border border-line text-sm text-text"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor={`edit-venue-${evt.id}`} className="block text-xs font-medium text-text-dim mb-1.5">
+                      Venue
+                    </label>
+                    <input
+                      id={`edit-venue-${evt.id}`}
+                      type="text"
+                      value={editForm.venue}
+                      onChange={(e) => setEditForm((f) => ({ ...f, venue: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-input bg-surface-2 border border-line text-sm text-text"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor={`edit-category-${evt.id}`} className="block text-xs font-medium text-text-dim mb-1.5">
+                      Category
+                    </label>
+                    <select
+                      id={`edit-category-${evt.id}`}
+                      value={editForm.category}
+                      onChange={(e) =>
+                        setEditForm((f) => ({ ...f, category: e.target.value as EventCategory }))
+                      }
+                      className="w-full px-3 py-2 rounded-input bg-surface-2 border border-line text-sm text-text"
+                    >
+                      {EVENT_CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor={`edit-starts-${evt.id}`} className="block text-xs font-medium text-text-dim mb-1.5">
+                      Starts At (local)
+                    </label>
+                    <input
+                      id={`edit-starts-${evt.id}`}
+                      type="datetime-local"
+                      value={editForm.startsAt}
+                      onChange={(e) => setEditForm((f) => ({ ...f, startsAt: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-input bg-surface-2 border border-line text-sm text-text"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor={`edit-price-${evt.id}`} className="block text-xs font-medium text-text-dim mb-1.5">
+                      Price ($)
+                    </label>
+                    <input
+                      id={`edit-price-${evt.id}`}
+                      type="number"
+                      step="0.01"
+                      min={0}
+                      value={editForm.priceDollars}
+                      onChange={(e) => setEditForm((f) => ({ ...f, priceDollars: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-input bg-surface-2 border border-line text-sm text-text"
+                    />
+                  </div>
+                  <div className="flex items-end gap-2">
+                    <button
+                      type="submit"
+                      disabled={updateMutation.isPending}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-input bg-accent text-accent-ink font-semibold text-sm hover:brightness-110 transition disabled:opacity-40"
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>{updateMutation.isPending ? 'Saving…' : 'Save changes'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(null)}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-input border border-line bg-surface-2 text-text-dim hover:text-text text-sm"
+                    >
+                      <X className="w-4 h-4" />
+                      <span>Cancel</span>
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           ))}
         </div>
