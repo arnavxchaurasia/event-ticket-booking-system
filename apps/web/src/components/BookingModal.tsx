@@ -23,6 +23,7 @@ export function BookingModal({ event, onClose }: BookingModalProps) {
   const [tickets, setTickets] = useState(1);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const submittingRef = useRef(false);
 
   const now = useNow();
   const hasStarted = new Date(event.startsAt).getTime() <= now;
@@ -86,6 +87,7 @@ export function BookingModal({ event, onClose }: BookingModalProps) {
       onClose();
     },
     onSettled: () => {
+      submittingRef.current = false;
       void queryClient.invalidateQueries({ queryKey: ['events'] });
       void queryClient.invalidateQueries({ queryKey: ['bookings'] });
     },
@@ -250,7 +252,8 @@ export function BookingModal({ event, onClose }: BookingModalProps) {
             type="button"
             disabled={unavailable || mutation.isPending}
             onClick={() => {
-              if (!mutation.isPending && !unavailable) {
+              if (!submittingRef.current && !mutation.isPending && !unavailable) {
+                submittingRef.current = true;
                 mutation.mutate(tickets);
               }
             }}

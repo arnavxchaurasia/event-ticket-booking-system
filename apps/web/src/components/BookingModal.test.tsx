@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   QueryClient,
@@ -169,5 +169,41 @@ describe('BookingModal (WO-073)', () => {
     renderWithClient(makeEvent({ startsAt: '2020-01-01T00:00:00.000Z', seatsAvailable: 10 }));
     const startedBtn = screen.getByRole('button', { name: /started/i });
     expect(startedBtn).toBeDisabled();
+  });
+
+  it('prevents duplicate POST when Confirm is double-clicked synchronously before re-render', async () => {
+    let resolveFetch!: (value: Response) => void;
+    const fetchMock = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    renderWithClient(makeEvent({ seatsAvailable: 5 }));
+
+    const cta = screen.getByRole('button', { name: /confirm/i });
+    fireEvent.click(cta);
+    fireEvent.click(cta);
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    resolveFetch(
+      new Response(
+        JSON.stringify({
+          id: 'bkg-1',
+          eventId: 'evt-1',
+          tickets: 1,
+          totalPriceCents: 5000,
+          status: 'confirmed',
+          createdAt: '2026-06-01T00:00:00.000Z',
+          cancelledAt: null,
+        }),
+        { status: 201, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
   });
 });
