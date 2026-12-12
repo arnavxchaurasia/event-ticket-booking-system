@@ -97,7 +97,7 @@ export function EventTicketCard({
             type="button"
             disabled={disabled}
             onClick={(e) => onBook(event, e.currentTarget)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-input bg-accent text-accent-ink font-semibold text-sm hover:brightness-110 transition disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-input bg-accent text-accent-ink font-semibold text-sm hover:brightness-110 transition active:scale-[0.98] motion-reduce:active:scale-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
           >
             <Ticket className="w-4 h-4" />
             <span>{ctaLabel}</span>

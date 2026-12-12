@@ -1,15 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, ShieldCheck, Ticket, X } from 'lucide-react';
+import { LogOut, Menu, Moon, ShieldCheck, Sun, Ticket, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
+import { useTheme } from '../lib/theme.ts';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 
 const FOOTER_YEAR = new Date().getFullYear();
+const SCROLL_THRESHOLD_PX = 24;
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
 
 export function Layout() {
   const { isAuthenticated, isAdmin, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() =>
+    typeof window !== 'undefined' ? window.scrollY > SCROLL_THRESHOLD_PX : false,
+  );
+  const reducedMotion = prefersReducedMotion();
 
   const headerRef = useRef<HTMLElement | null>(null);
   const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -20,6 +35,30 @@ export function Layout() {
     logout();
     navigate('/login');
   }
+
+  useEffect(() => {
+    let rafId = 0;
+
+    function updateScroll() {
+      rafId = 0;
+      const scrolled = window.scrollY > SCROLL_THRESHOLD_PX;
+      setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
+    }
+
+    function onScroll() {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateScroll);
+    }
+
+    updateScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -55,9 +94,9 @@ export function Layout() {
   }, [mobileOpen]);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `text-sm font-medium transition-colors px-3 py-1.5 rounded-input ${
+    `nav-link-underline text-sm font-medium transition-colors px-3 py-1.5 rounded-input ${
       isActive
-        ? 'bg-surface-2 text-text border border-line'
+        ? 'text-text bg-surface-2/70'
         : 'text-text-dim hover:text-text'
     }`;
 
@@ -68,26 +107,46 @@ export function Layout() {
         : 'text-text-dim hover:text-text hover:bg-surface-2/60'
     }`;
 
+  const themeToggleLabel =
+    theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
+
+  const headerTransitionClass = reducedMotion
+    ? ''
+    : 'transition-all duration-200 ease-out';
+
   return (
     <div className="min-h-screen bg-ink text-text flex flex-col">
       <header
         ref={headerRef}
-        className="border-b border-line bg-ink/90 backdrop-blur sticky top-0 z-30"
+        data-scrolled={isScrolled ? 'true' : 'false'}
+        className={`sticky top-0 z-30 border-b ${headerTransitionClass} ${
+          isScrolled
+            ? 'border-line bg-ink/85 backdrop-blur-md shadow-sm'
+            : 'border-transparent bg-transparent'
+        }`}
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div
+          className={`max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 ${headerTransitionClass} ${
+            isScrolled ? 'h-14' : 'h-20'
+          }`}
+        >
           <Link
             to="/"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-2.5 font-display font-bold text-xl tracking-tight text-text shrink-0"
+            className="group flex items-center gap-2.5 font-display font-bold text-xl tracking-tight text-text shrink-0"
           >
-            <span className="w-8 h-8 rounded-input bg-accent text-accent-ink flex items-center justify-center">
+            <span
+              className={`w-8 h-8 rounded-input bg-accent text-accent-ink flex items-center justify-center shadow-sm ${
+                reducedMotion ? '' : 'transition-transform duration-200 group-hover:scale-105'
+              }`}
+            >
               <Ticket className="w-4 h-4" />
             </span>
             <span>Stubhouse</span>
           </Link>
 
           <nav
-            className="hidden md:flex items-center gap-3"
+            className="hidden md:flex items-center gap-2"
             aria-label="Main"
           >
             <NavLink to="/" end className={navLinkClass}>
@@ -108,49 +167,65 @@ export function Layout() {
             )}
           </nav>
 
-          <div className="hidden md:flex items-center gap-2">
-            {isAuthenticated ? (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 rounded-input border border-line bg-surface hover:bg-surface-2 text-text transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Sign out</span>
-              </button>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="text-sm font-medium px-3.5 py-2 rounded-input border border-line bg-surface hover:bg-surface-2 text-text transition-colors"
-                >
-                  Log in
-                </Link>
-                <Link
-                  to="/register"
-                  className="text-sm font-semibold px-3.5 py-2 rounded-input bg-accent text-accent-ink hover:brightness-110 transition"
-                >
-                  Register
-                </Link>
-              </>
-            )}
-          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={themeToggleLabel}
+              aria-pressed={theme === 'light'}
+              className="p-2 rounded-input border border-line bg-surface hover:bg-surface-2 text-text transition-colors active:scale-[0.98] motion-reduce:active:scale-100"
+            >
+              {theme === 'light' ? (
+                <Moon className="w-4 h-4 sm:w-4 sm:h-4" />
+              ) : (
+                <Sun className="w-4 h-4 sm:w-4 sm:h-4" />
+              )}
+            </button>
 
-          <button
-            ref={toggleBtnRef}
-            type="button"
-            className="md:hidden p-2 rounded-input border border-line bg-surface hover:bg-surface-2 text-text transition-colors"
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-menu"
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            onClick={() => setMobileOpen((open) => !open)}
-          >
-            {mobileOpen ? (
-              <X className="w-5 h-5" />
-            ) : (
-              <Menu className="w-5 h-5" />
-            )}
-          </button>
+            <div className="hidden md:flex items-center gap-2">
+              {isAuthenticated ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 rounded-input border border-line bg-surface hover:bg-surface-2 text-text transition-colors active:scale-[0.98] motion-reduce:active:scale-100"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Sign out</span>
+                </button>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className="text-sm font-medium px-3.5 py-2 rounded-input border border-line bg-surface hover:bg-surface-2 text-text transition-colors active:scale-[0.98] motion-reduce:active:scale-100"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="text-sm font-semibold px-3.5 py-2 rounded-input bg-accent text-accent-ink hover:brightness-110 transition active:scale-[0.98] motion-reduce:active:scale-100"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
+            </div>
+
+            <button
+              ref={toggleBtnRef}
+              type="button"
+              className="md:hidden p-2 rounded-input border border-line bg-surface hover:bg-surface-2 text-text transition-colors"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-menu"
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMobileOpen((open) => !open)}
+            >
+              {mobileOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
+            </button>
+          </div>
         </div>
 
         {mobileOpen && (

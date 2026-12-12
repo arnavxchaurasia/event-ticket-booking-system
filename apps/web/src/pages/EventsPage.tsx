@@ -128,9 +128,16 @@ export function EventsPage() {
       {/* Editorial Hero */}
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-line pb-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-widest text-accent mb-2">
-            Live Box Office
-          </p>
+          <div className="flex flex-wrap items-center gap-3 mb-2">
+            <p className="text-xs font-semibold uppercase tracking-widest text-accent">
+              Live Box Office
+            </p>
+            {!isLoading && !isError && events.length > 0 && (
+              <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-surface-2 border border-line text-text-dim">
+                {events.length} {events.length === 1 ? 'show' : 'shows'} listed
+              </span>
+            )}
+          </div>
           <h1
             className="font-display font-extrabold tracking-tight leading-[0.95] text-text"
             style={{ fontSize: 'clamp(2.25rem, 4.5vw, 4rem)' }}
@@ -146,7 +153,7 @@ export function EventsPage() {
         <button
           type="button"
           onClick={() => setShowFilters((v) => !v)}
-          className="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-input border border-line bg-surface hover:bg-surface-2 text-sm font-medium transition-colors"
+          className="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-input border border-line bg-surface hover:bg-surface-2 text-sm font-medium transition-colors active:scale-[0.98] motion-reduce:active:scale-100"
         >
           <SlidersHorizontal className="w-4 h-4 text-accent" />
           <span>{showFilters ? 'Hide filters' : 'Filters'}</span>

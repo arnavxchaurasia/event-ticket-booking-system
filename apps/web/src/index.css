@@ -18,14 +18,40 @@
   --go: #46e5a6;
   --warn: #ffc24b;
   --stop: #ff5d6c;
-  /* scale */
+  /* elevation & scale */
+  --shadow-card: 0 2px 10px -4px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover: 0 12px 28px -10px rgba(0, 0, 0, 0.65);
   --radius: 14px;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  /* surfaces — warm editorial paper */
+  --ink: #f7f5f0;
+  --surface: #ffffff;
+  --surface-2: #ede9e0;
+  --line: #d6d0c4;
+  /* text — deep ink, WCAG AA+ */
+  --text: #16151a;
+  --text-dim: #575361;
+  /* brand — deepened vermilion for >= 4.5:1 AA contrast with white text */
+  --accent: #d93818;
+  --accent-ink: #ffffff;
+  /* semantic — >= 4.5:1 AA on light surfaces */
+  --go: #0d7a4f;
+  --warn: #9a5b00;
+  --stop: #c92537;
+  /* elevation */
+  --shadow-card: 0 2px 10px -4px rgba(22, 21, 26, 0.08);
+  --shadow-card-hover: 0 12px 28px -10px rgba(22, 21, 26, 0.16);
+  color-scheme: light;
 }
 
 body {
   background-color: var(--ink);
   color: var(--text);
   font-family: 'Hanken Grotesk', sans-serif;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 *:focus-visible {
@@ -39,12 +65,18 @@ body {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  transition: transform 200ms ease-out, border-color 200ms ease-out;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 200ms ease-out,
+    border-color 200ms ease-out,
+    background-color 200ms ease,
+    box-shadow 200ms ease-out;
 }
 
 .ticket:hover {
   transform: translateY(-2px);
-  border-color: var(--text-dim);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .ticket::before,
@@ -59,6 +91,7 @@ body {
   top: 50%;
   transform: translateY(-50%);
   z-index: 2;
+  transition: background-color 200ms ease, border-color 200ms ease;
 }
 
 .ticket::before {
@@ -69,8 +102,36 @@ body {
   right: -11px;
 }
 
+/* Refined nav link accent underline */
+.nav-link-underline {
+  position: relative;
+}
+
+.nav-link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.2rem;
+  height: 2px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms ease-out;
+}
+
+.nav-link-underline:hover::after,
+.nav-link-underline[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ticket,
+  .ticket::before,
+  .ticket::after,
+  .nav-link-underline::after,
+  body,
   * {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
