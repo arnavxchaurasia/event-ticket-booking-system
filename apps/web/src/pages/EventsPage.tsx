@@ -7,6 +7,7 @@ import { animateHero, animatePopover, animateStagger } from '../lib/motion.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { EventTicketCard } from '../components/EventTicketCard.tsx';
 import { BookingModal } from '../components/BookingModal.tsx';
+import { DateTimePicker } from '../components/DateTimePicker.tsx';
 import {
   EVENT_CATEGORIES,
   type EventCategory,
@@ -20,6 +21,8 @@ interface SearchFiltersState {
   category: EventCategory | '';
   minPriceDollars: string;
   maxPriceDollars: string;
+  startsAfter: string;
+  startsBefore: string;
 }
 
 const INITIAL_FILTERS: SearchFiltersState = {
@@ -28,7 +31,11 @@ const INITIAL_FILTERS: SearchFiltersState = {
   category: '',
   minPriceDollars: '',
   maxPriceDollars: '',
+  startsAfter: '',
+  startsBefore: '',
 };
+
+const ISO_LOCAL_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 export function EventsPage() {
   const { isAuthenticated } = useAuth();
@@ -54,12 +61,21 @@ export function EventsPage() {
     return () => window.clearTimeout(timer);
   }, [filters.name, filters.venue]);
 
+  const validStartsAfter = ISO_LOCAL_RE.test(filters.startsAfter.trim())
+    ? filters.startsAfter.trim()
+    : '';
+  const validStartsBefore = ISO_LOCAL_RE.test(filters.startsBefore.trim())
+    ? filters.startsBefore.trim()
+    : '';
+
   const hasActiveFilters =
     debouncedName.length > 0 ||
     debouncedVenue.length > 0 ||
     filters.category !== '' ||
     filters.minPriceDollars.trim().length > 0 ||
-    filters.maxPriceDollars.trim().length > 0;
+    filters.maxPriceDollars.trim().length > 0 ||
+    validStartsAfter.length > 0 ||
+    validStartsBefore.length > 0;
 
   const queryKey = [
     'events',
@@ -69,6 +85,8 @@ export function EventsPage() {
       category: filters.category,
       minPriceDollars: filters.minPriceDollars,
       maxPriceDollars: filters.maxPriceDollars,
+      startsAfter: validStartsAfter,
+      startsBefore: validStartsBefore,
     },
   ] as const;
 
@@ -105,6 +123,14 @@ export function EventsPage() {
       const maxNum = Number(filters.maxPriceDollars);
       if (filters.maxPriceDollars.trim() && Number.isFinite(maxNum) && maxNum >= 0) {
         params.set('maxPriceCents', String(Math.round(maxNum * 100)));
+      }
+      if (validStartsAfter) {
+        const d = new Date(validStartsAfter);
+        if (!Number.isNaN(d.getTime())) params.set('startsAfter', d.toISOString());
+      }
+      if (validStartsBefore) {
+        const d = new Date(validStartsBefore);
+        if (!Number.isNaN(d.getTime())) params.set('startsBefore', d.toISOString());
       }
 
       return apiRequest<EventPageDto>(`/events/search?${params.toString()}`);
@@ -298,6 +324,28 @@ export function EventsPage() {
                   </button>
                 )}
               </div>
+            </div>
+
+            <div className="sm:col-span-2 lg:col-span-2">
+              <label htmlFor="filter-starts-after" className="block text-xs font-medium text-text-dim mb-1.5">
+                From date
+              </label>
+              <DateTimePicker
+                id="filter-starts-after"
+                value={filters.startsAfter}
+                onChange={(val) => setFilters((f) => ({ ...f, startsAfter: val }))}
+              />
+            </div>
+
+            <div className="sm:col-span-2 lg:col-span-2">
+              <label htmlFor="filter-starts-before" className="block text-xs font-medium text-text-dim mb-1.5">
+                To date
+              </label>
+              <DateTimePicker
+                id="filter-starts-before"
+                value={filters.startsBefore}
+                onChange={(val) => setFilters((f) => ({ ...f, startsBefore: val }))}
+              />
             </div>
           </div>
         )}

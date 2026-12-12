@@ -176,4 +176,24 @@ describe('EventsPage (WO-094)', () => {
     await user.click(screen.getByRole('button', { name: /clear filters/i }));
     expect(await screen.findByText('Rock Night')).toBeInTheDocument();
   });
+
+  it('filters by date range (startsAfter and startsBefore) when Filters panel is opened', async () => {
+    const user = userEvent.setup();
+    mockApiRequest.mockResolvedValue({ data: [makeEvent('1', 'Rock Night')], nextCursor: null });
+
+    renderEventsPage();
+    expect(await screen.findByText('Rock Night')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /filters/i }));
+    const fromInput = screen.getByLabelText(/from date/i);
+    const toInput = screen.getByLabelText(/to date/i);
+
+    await user.type(fromInput, '2030-01-01T00:00');
+    await user.type(toInput, '2030-01-31T23:59');
+
+    const lastCall = mockApiRequest.mock.calls.at(-1)?.[0] as string;
+    expect(lastCall).toContain('/events/search?');
+    expect(lastCall).toContain('startsAfter=');
+    expect(lastCall).toContain('startsBefore=');
+  });
 });

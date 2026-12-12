@@ -128,8 +128,8 @@ export function Layout() {
         <div
           className={`w-full mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 ${headerTransitionClass} ${
             isScrolled
-              ? 'max-w-5xl h-14 bg-ink/85 backdrop-blur-xl border-b md:border border-line/90 md:rounded-2xl shadow-lg'
-              : 'max-w-6xl h-20 bg-transparent border-b border-transparent'
+              ? 'max-w-5xl h-14 bg-surface border-b md:border border-line md:rounded-2xl shadow-lg'
+              : 'max-w-6xl h-20 bg-ink border-b border-line'
           }`}
         >
           <Link
