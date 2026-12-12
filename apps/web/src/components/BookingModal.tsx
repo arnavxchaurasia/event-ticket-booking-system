@@ -8,6 +8,7 @@ import {
 import { AlertCircle, Minus, Plus, Ticket, X } from 'lucide-react';
 import { ApiError, apiRequest } from '../lib/api.ts';
 import { formatCents, formatDateTime } from '../lib/format.ts';
+import { animateModal } from '../lib/motion.ts';
 import { useNow } from '../lib/useNow.ts';
 import type { BookingDto, EventDto, EventPageDto } from '../types/api.ts';
 
@@ -22,6 +23,7 @@ export function BookingModal({ event, onClose }: BookingModalProps) {
   const queryClient = useQueryClient();
   const [tickets, setTickets] = useState(1);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const submittingRef = useRef(false);
 
@@ -93,10 +95,11 @@ export function BookingModal({ event, onClose }: BookingModalProps) {
     },
   });
 
-  // Focus trap & Escape handler
+  // Focus trap, modal entrance & Escape handler
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    const cleanupAnim = animateModal(backdropRef.current, dialog);
 
     const focusables = dialog.querySelectorAll<HTMLElement>(
       'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -129,7 +132,10 @@ export function BookingModal({ event, onClose }: BookingModalProps) {
     }
 
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      cleanupAnim();
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [onClose]);
 
   const totalCents = event.priceCents * tickets;
@@ -143,6 +149,7 @@ export function BookingModal({ event, onClose }: BookingModalProps) {
 
   return (
     <div
+      ref={backdropRef}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/80 backdrop-blur-sm"
       role="presentation"
       onMouseDown={(e) => {

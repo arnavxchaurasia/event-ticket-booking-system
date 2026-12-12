@@ -1,11 +1,13 @@
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useRef, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, CheckCircle2, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { ApiError, apiRequest } from '../lib/api.ts';
 import { formatCents, formatDateTime } from '../lib/format.ts';
+import { animateStagger } from '../lib/motion.ts';
+import { DateTimePicker } from '../components/DateTimePicker.tsx';
 import {
   EVENT_CATEGORIES,
   type EventCategory,
@@ -58,14 +60,16 @@ export function AdminPage() {
   });
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<CreateEventForm>({
     resolver: zodResolver(createEventSchema),
-    defaultValues: { category: 'concert', seatsTotal: 100, priceDollars: 25 },
+    defaultValues: { category: 'concert', startsAt: '', seatsTotal: 100, priceDollars: 25 },
   });
+  const listRef = useRef<HTMLDivElement | null>(null);
 
   const createMutation = useMutation({
     mutationFn: (form: CreateEventForm) =>
@@ -156,6 +160,11 @@ export function AdminPage() {
   });
 
   const events = eventsQuery.data?.data ?? [];
+
+  useEffect(() => {
+    if (events.length === 0) return;
+    return animateStagger(listRef.current);
+  }, [events.length]);
 
   return (
     <div className="space-y-10">
@@ -267,11 +276,16 @@ export function AdminPage() {
             <label htmlFor="admin-starts" className="block text-xs font-medium text-text-dim mb-1.5">
               Starts At (local)
             </label>
-            <input
-              id="admin-starts"
-              type="datetime-local"
-              {...register('startsAt')}
-              className="w-full px-3 py-2 rounded-input bg-surface-2 border border-line text-sm text-text"
+            <Controller
+              name="startsAt"
+              control={control}
+              render={({ field }) => (
+                <DateTimePicker
+                  id="admin-starts"
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
             />
             {errors.startsAt && (
               <p className="text-stop text-xs mt-1">{errors.startsAt.message}</p>
@@ -332,10 +346,11 @@ export function AdminPage() {
           <p className="text-sm text-text-dim">No upcoming events in catalog.</p>
         )}
 
-        <div className="space-y-3">
+        <div ref={listRef} className="space-y-3">
           {events.map((evt) => (
             <div
               key={evt.id}
+              data-anim="card"
               className="rounded-card bg-surface border border-line"
             >
               <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -454,12 +469,10 @@ export function AdminPage() {
                     <label htmlFor={`edit-starts-${evt.id}`} className="block text-xs font-medium text-text-dim mb-1.5">
                       Starts At (local)
                     </label>
-                    <input
+                    <DateTimePicker
                       id={`edit-starts-${evt.id}`}
-                      type="datetime-local"
                       value={editForm.startsAt}
-                      onChange={(e) => setEditForm((f) => ({ ...f, startsAt: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-input bg-surface-2 border border-line text-sm text-text"
+                      onChange={(nextVal) => setEditForm((f) => ({ ...f, startsAt: nextVal }))}
                     />
                   </div>
                   <div>

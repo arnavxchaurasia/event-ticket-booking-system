@@ -43,6 +43,7 @@ export function EventTicketCard({
 
   return (
     <article
+      data-anim="card"
       className={`ticket flex flex-col justify-between overflow-hidden ${
         featured ? 'md:col-span-2' : ''
       }`}

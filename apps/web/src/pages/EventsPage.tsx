@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { AlertCircle, Search, SlidersHorizontal, Ticket, X } from 'lucide-react';
 import { ApiError, apiRequest } from '../lib/api.ts';
+import { animateHero, animatePopover, animateStagger } from '../lib/motion.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { EventTicketCard } from '../components/EventTicketCard.tsx';
 import { BookingModal } from '../components/BookingModal.tsx';
@@ -40,6 +41,9 @@ export function EventsPage() {
 
   const [selectedEvent, setSelectedEvent] = useState<EventDto | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const heroRef = useRef<HTMLElement | null>(null);
+  const filterRef = useRef<HTMLDivElement | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -109,6 +113,18 @@ export function EventsPage() {
 
   const events = data?.pages.flatMap((p) => p.data) ?? [];
 
+  useEffect(() => animateHero(heroRef.current), []);
+
+  useEffect(() => {
+    if (!showFilters) return;
+    return animatePopover(filterRef.current);
+  }, [showFilters]);
+
+  useEffect(() => {
+    if (events.length === 0) return;
+    return animateStagger(gridRef.current);
+  }, [events.length]);
+
   function handleBookClick(event: EventDto, trigger: HTMLButtonElement) {
     if (!isAuthenticated) {
       navigate('/login');
@@ -126,9 +142,12 @@ export function EventsPage() {
   return (
     <div className="space-y-8">
       {/* Editorial Hero */}
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-line pb-8">
+      <section
+        ref={heroRef}
+        className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-line pb-8"
+      >
         <div className="max-w-2xl">
-          <div className="flex flex-wrap items-center gap-3 mb-2">
+          <div data-anim="hero" className="flex flex-wrap items-center gap-3 mb-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-accent">
               Live Box Office
             </p>
@@ -139,18 +158,23 @@ export function EventsPage() {
             )}
           </div>
           <h1
+            data-anim="hero"
             className="font-display font-extrabold tracking-tight leading-[0.95] text-text"
             style={{ fontSize: 'clamp(2.25rem, 4.5vw, 4rem)' }}
           >
             Nights worth showing up for.
           </h1>
-          <p className="text-text-dim mt-3 text-base leading-relaxed max-w-[60ch]">
+          <p
+            data-anim="hero"
+            className="text-text-dim mt-3 text-base leading-relaxed max-w-[60ch]"
+          >
             Concerts, conferences, theatre, and match-day tickets with live seat
             counts straight from the box office.
           </p>
         </div>
 
         <button
+          data-anim="hero"
           type="button"
           onClick={() => setShowFilters((v) => !v)}
           className="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-input border border-line bg-surface hover:bg-surface-2 text-sm font-medium transition-colors active:scale-[0.98] motion-reduce:active:scale-100"
@@ -178,7 +202,10 @@ export function EventsPage() {
         </div>
 
         {showFilters && (
-          <div className="p-4 sm:p-5 rounded-card bg-surface border border-line grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div
+            ref={filterRef}
+            className="p-4 sm:p-5 rounded-card bg-surface border border-line grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shadow-sm"
+          >
             <div>
               <label htmlFor="filter-venue" className="block text-xs font-medium text-text-dim mb-1.5">
                 Venue
@@ -360,7 +387,7 @@ export function EventsPage() {
       {/* Asymmetric Editorial Ticket Grid */}
       {!isLoading && !isError && events.length > 0 && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {events.map((event, idx) => (
               <EventTicketCard
                 key={event.id}

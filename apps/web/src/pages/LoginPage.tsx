@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { AlertCircle, ArrowLeft, ArrowRight } from 'lucide-react';
 import { ApiError, apiRequest } from '../lib/api.ts';
+import { animateHero } from '../lib/motion.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import type { AuthResponseDto } from '../types/api.ts';
 
@@ -19,6 +20,9 @@ export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState<string | null>(null);
+  const pageRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => animateHero(pageRef.current), []);
 
   const {
     register,
@@ -47,15 +51,16 @@ export function LoginPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto pt-4">
+    <div ref={pageRef} className="max-w-md mx-auto pt-4">
       <Link
+        data-anim="hero"
         to="/"
         className="inline-flex items-center gap-1.5 text-sm text-text-dim hover:text-text mb-6 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to events
       </Link>
-      <div className="mb-8">
+      <div data-anim="hero" className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-widest text-accent mb-2">
           Box Office Access
         </p>

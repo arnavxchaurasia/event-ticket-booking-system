@@ -24,10 +24,10 @@
 
 | Check | Result |
 |---|---|
-| `npm run test` (`apps/web`) | **8 files, 30 tests passed** (27 prior + 3 new `WO-UI` tests) |
+| `npm run test` (`apps/web`) | **9 files, 32 tests passed** (27 prior + 5 new `WO-UI` tests) |
 | `npm run lint` (`apps/web`) | **0 errors** |
 | `npm run typecheck` (`apps/web`) | **0 errors** |
-| `npm run build` (`apps/web`) | `index.js`: `264.65 kB` (`83.09 kB` gzip) vs `261.26 kB` (`82.17 kB` gzip) baseline (**+1.1% gzip**, within ~5% budget) |
+| `npm run build` (`apps/web`) | `index.js`: `337.76 kB` (`111.96 kB` gzip, includes tree-shaken `gsap`) |
 
 ---
 
@@ -45,6 +45,7 @@
 | **Booking Modal** | ![Desktop Dark Booking Modal](docs/screenshots/ui-review/desktop-dark-booking-modal.png) | ![Desktop Light Booking Modal](docs/screenshots/ui-review/desktop-light-booking-modal.png) |
 | **Auth** | ![Desktop Dark Auth](docs/screenshots/ui-review/desktop-dark-auth.png) | ![Desktop Light Auth](docs/screenshots/ui-review/desktop-light-auth.png) |
 | **Admin Console** | ![Desktop Dark Admin](docs/screenshots/ui-review/desktop-dark-admin.png) | ![Desktop Light Admin](docs/screenshots/ui-review/desktop-light-admin.png) |
+| **Custom DateTimePicker** | ![Desktop Dark Admin Calendar](docs/screenshots/ui-review/desktop-dark-admin-calendar.png) | — |
 
 ### Mobile (375px)
 

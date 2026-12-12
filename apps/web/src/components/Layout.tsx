@@ -3,18 +3,11 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LogOut, Menu, Moon, ShieldCheck, Sun, Ticket, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useTheme } from '../lib/theme.ts';
+import { animatePopover, prefersReducedMotion } from '../lib/motion.ts';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 
 const FOOTER_YEAR = new Date().getFullYear();
 const SCROLL_THRESHOLD_PX = 24;
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
 
 export function Layout() {
   const { isAuthenticated, isAdmin, logout } = useAuth();
@@ -62,6 +55,7 @@ export function Layout() {
 
   useEffect(() => {
     if (!mobileOpen) return;
+    const cleanupAnim = animatePopover(mobileNavRef.current);
 
     const firstLink = mobileNavRef.current?.querySelector<HTMLElement>(
       'a, button',
@@ -88,15 +82,16 @@ export function Layout() {
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('mousedown', onMouseDown);
     return () => {
+      cleanupAnim();
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('mousedown', onMouseDown);
     };
   }, [mobileOpen]);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `nav-link-underline text-sm font-medium transition-colors px-3 py-1.5 rounded-input ${
+    `nav-link-underline text-sm font-medium transition-colors px-3.5 py-1.5 rounded-full ${
       isActive
-        ? 'text-text bg-surface-2/70'
+        ? 'text-text bg-surface border border-line/80 shadow-sm'
         : 'text-text-dim hover:text-text'
     }`;
 
@@ -112,22 +107,24 @@ export function Layout() {
 
   const headerTransitionClass = reducedMotion
     ? ''
-    : 'transition-all duration-200 ease-out';
+    : 'transition-all duration-300 ease-out';
 
   return (
     <div className="min-h-screen bg-ink text-text flex flex-col">
       <header
         ref={headerRef}
         data-scrolled={isScrolled ? 'true' : 'false'}
-        className={`sticky top-0 z-30 border-b ${headerTransitionClass} ${
+        className={`sticky z-30 w-full ${headerTransitionClass} ${
           isScrolled
-            ? 'border-line bg-ink/85 backdrop-blur-md shadow-sm'
-            : 'border-transparent bg-transparent'
+            ? 'top-0 md:top-3 md:px-4'
+            : 'top-0'
         }`}
       >
         <div
-          className={`max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 ${headerTransitionClass} ${
-            isScrolled ? 'h-14' : 'h-20'
+          className={`mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 ${headerTransitionClass} ${
+            isScrolled
+              ? 'max-w-5xl h-14 bg-ink/85 backdrop-blur-xl border-b md:border border-line/90 md:rounded-2xl shadow-lg'
+              : 'max-w-6xl h-20 bg-transparent border-b border-transparent'
           }`}
         >
           <Link
@@ -137,7 +134,9 @@ export function Layout() {
           >
             <span
               className={`w-8 h-8 rounded-input bg-accent text-accent-ink flex items-center justify-center shadow-sm ${
-                reducedMotion ? '' : 'transition-transform duration-200 group-hover:scale-105'
+                reducedMotion
+                  ? ''
+                  : 'transition-transform duration-200 group-hover:scale-105 group-hover:shadow-md'
               }`}
             >
               <Ticket className="w-4 h-4" />
@@ -146,7 +145,7 @@ export function Layout() {
           </Link>
 
           <nav
-            className="hidden md:flex items-center gap-2"
+            className="hidden md:flex items-center gap-1 rounded-full bg-surface/60 border border-line/60 px-1.5 py-1 backdrop-blur-sm"
             aria-label="Main"
           >
             <NavLink to="/" end className={navLinkClass}>

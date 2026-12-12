@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, Calendar, MapPin, Ticket, XCircle } from 'lucide-react';
 import { ApiError, apiRequest } from '../lib/api.ts';
 import { formatCents, formatDateTime } from '../lib/format.ts';
+import { animateStagger } from '../lib/motion.ts';
 import { useNow } from '../lib/useNow.ts';
 import type { BookingDto, EventDto, EventPageDto } from '../types/api.ts';
 
@@ -11,6 +12,7 @@ export function MyBookingsPage() {
   const queryClient = useQueryClient();
   const now = useNow();
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
 
   const bookingsQuery = useQuery({
     queryKey: ['bookings', 'me'],
@@ -64,6 +66,11 @@ export function MyBookingsPage() {
   });
 
   const bookings = bookingsQuery.data ?? [];
+
+  useEffect(() => {
+    if (bookings.length === 0) return;
+    return animateStagger(listRef.current);
+  }, [bookings.length]);
 
   return (
     <div className="space-y-8">
@@ -154,7 +161,7 @@ export function MyBookingsPage() {
       {!bookingsQuery.isLoading &&
         !bookingsQuery.isError &&
         bookings.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div ref={listRef} className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {bookings.map((booking) => {
               const event = eventMap.get(booking.eventId);
               const hasStarted = event
@@ -165,6 +172,7 @@ export function MyBookingsPage() {
               return (
                 <article
                   key={booking.id}
+                  data-anim="card"
                   className="ticket flex flex-col justify-between"
                 >
                   <div className="p-5 sm:p-6 pb-4 border-b border-dashed border-line flex items-center justify-between gap-3">
