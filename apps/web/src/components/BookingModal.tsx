@@ -216,7 +216,7 @@ export function BookingModal({ event, onClose }: BookingModalProps) {
                 aria-label="Decrease tickets"
                 disabled={unavailable || tickets <= 1 || mutation.isPending}
                 onClick={() => setTickets((t) => Math.max(1, t - 1))}
-                className="w-9 h-9 rounded-input border border-line bg-surface flex items-center justify-center text-text hover:bg-ink disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-11 h-11 rounded-input border border-line bg-surface flex items-center justify-center text-text hover:bg-ink active:scale-95 motion-reduce:active:scale-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
               >
                 <Minus className="w-4 h-4" />
               </button>
@@ -239,10 +239,40 @@ export function BookingModal({ event, onClose }: BookingModalProps) {
                 onClick={() =>
                   setTickets((t) => Math.min(event.seatsAvailable, t + 1))
                 }
-                className="w-9 h-9 rounded-input border border-line bg-surface flex items-center justify-center text-text hover:bg-ink disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-11 h-11 rounded-input border border-line bg-surface flex items-center justify-center text-text hover:bg-ink active:scale-95 motion-reduce:active:scale-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
               >
                 <Plus className="w-4 h-4" />
               </button>
+            </div>
+          </div>
+
+          {/* One-tap quantity presets */}
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-text-dim">Quick select</span>
+            <div className="flex items-center gap-1.5">
+              {[1, 2, 4, 6].map((preset) => {
+                const active = tickets === preset;
+                const presetDisabled =
+                  unavailable ||
+                  preset > event.seatsAvailable ||
+                  mutation.isPending;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    aria-label={`${preset} ${preset === 1 ? 'ticket' : 'tickets'}`}
+                    disabled={presetDisabled}
+                    onClick={() => setTickets(preset)}
+                    className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-semibold border transition active:scale-95 motion-reduce:active:scale-100 disabled:opacity-35 disabled:cursor-not-allowed ${
+                      active
+                        ? 'bg-accent text-accent-ink border-accent'
+                        : 'bg-surface-2 text-text-dim border-line hover:text-text hover:border-text-dim'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                );
+              })}
             </div>
           </div>
 

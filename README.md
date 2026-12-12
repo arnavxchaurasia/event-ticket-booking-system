@@ -81,7 +81,7 @@ Postgres + Node host) in [`DEPLOY.md`](./DEPLOY.md).
 | Backend Integration (`apps/api`, Testcontainers Postgres 16) | `npm run test:int` | **All integration suites green** (includes 20-on-10 concurrency & double-cancel race) |
 | Backend Typecheck & Lint (`apps/api`) | `npm run typecheck && npm run lint` | **0 errors, 0 warnings** (`oxlint --type-aware`) |
 | Mutation Testing (`apps/api` domain + services) | `npm run test:mutation` | **81.95% total / 84.50% covered** (218/266 mutants killed; 40 error-message string literals & 8 getter/rehydrate mutants left alive) |
-| Frontend Unit/Component (`apps/web`, Vitest + RTL) | `npm run test` | **9 files, 34 tests passed** |
+| Frontend Unit/Component (`apps/web`, Vitest + RTL) | `npm run test` | **9 files, 36 tests passed** |
 | Frontend Lint, Typecheck & Build (`apps/web`) | `npm run lint && npm run typecheck && npm run build` | **0 errors** (`eslint` with `react-hooks` + `tsc -b` + `vite build`) |
 
 ### Bundle Code-Splitting (`WO-091`)

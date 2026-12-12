@@ -206,4 +206,19 @@ describe('BookingModal (WO-073)', () => {
       ),
     );
   });
+
+  it('supports one-tap quick-select ticket presets and disables presets above seatsAvailable', async () => {
+    const user = userEvent.setup();
+    renderWithClient(makeEvent({ seatsAvailable: 3, priceCents: 2500 }));
+
+    const twoBtn = screen.getByRole('button', { name: /^2 tickets$/i });
+    const fourBtn = screen.getByRole('button', { name: /^4 tickets$/i });
+
+    expect(twoBtn).toBeEnabled();
+    expect(fourBtn).toBeDisabled();
+
+    await user.click(twoBtn);
+    expect(screen.getByTestId('ticket-count')).toHaveTextContent('2');
+    expect(screen.getByRole('button', { name: /confirm.*\$50\.00/i })).toBeEnabled();
+  });
 });

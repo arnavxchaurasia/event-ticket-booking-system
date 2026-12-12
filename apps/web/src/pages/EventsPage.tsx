@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext.tsx';
 import { EventTicketCard } from '../components/EventTicketCard.tsx';
 import { BookingModal } from '../components/BookingModal.tsx';
 import { DateTimePicker } from '../components/DateTimePicker.tsx';
+import { PriceRangeSlider } from '../components/PriceRangeSlider.tsx';
 import {
   EVENT_CATEGORIES,
   type EventCategory,
@@ -237,6 +238,28 @@ export function EventsPage() {
           />
         </div>
 
+        {/* One-tap Category Quick-Pills */}
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Category quick filters">
+          {(['', ...EVENT_CATEGORIES] as const).map((cat) => {
+            const active = filters.category === cat;
+            return (
+              <button
+                key={cat || 'all'}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilters((f) => ({ ...f, category: cat }))}
+                className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium capitalize border transition active:scale-95 motion-reduce:active:scale-100 ${
+                  active
+                    ? 'bg-accent text-accent-ink border-accent font-semibold shadow-sm'
+                    : 'bg-surface border-line/80 text-text-dim hover:text-text hover:bg-surface-2'
+                }`}
+              >
+                {cat || 'All'}
+              </button>
+            );
+          })}
+        </div>
+
         {showFilters && (
           <div
             ref={filterRef}
@@ -345,6 +368,20 @@ export function EventsPage() {
                 id="filter-starts-before"
                 value={filters.startsBefore}
                 onChange={(val) => setFilters((f) => ({ ...f, startsBefore: val }))}
+              />
+            </div>
+
+            <div className="sm:col-span-2 lg:col-span-4 pt-1">
+              <PriceRangeSlider
+                minPriceDollars={filters.minPriceDollars}
+                maxPriceDollars={filters.maxPriceDollars}
+                onChange={(nextMin, nextMax) =>
+                  setFilters((f) => ({
+                    ...f,
+                    minPriceDollars: nextMin,
+                    maxPriceDollars: nextMax,
+                  }))
+                }
               />
             </div>
           </div>

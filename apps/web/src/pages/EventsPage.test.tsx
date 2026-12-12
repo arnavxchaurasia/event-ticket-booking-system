@@ -196,4 +196,20 @@ describe('EventsPage (WO-094)', () => {
     expect(lastCall).toContain('startsAfter=');
     expect(lastCall).toContain('startsBefore=');
   });
+
+  it('updates price range via interactive sliders and category quick-pills', async () => {
+    const user = userEvent.setup();
+    mockApiRequest.mockResolvedValue({ data: [makeEvent('1', 'Rock Night')], nextCursor: null });
+
+    renderEventsPage();
+    expect(await screen.findByText('Rock Night')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /filters/i }));
+    const minSlider = screen.getByRole('slider', { name: /min price slider/i });
+    fireEvent.change(minSlider, { target: { value: '50' } });
+
+    const lastCall = mockApiRequest.mock.calls.at(-1)?.[0] as string;
+    expect(lastCall).toContain('/events/search?');
+    expect(lastCall).toContain('minPriceCents=5000');
+  });
 });

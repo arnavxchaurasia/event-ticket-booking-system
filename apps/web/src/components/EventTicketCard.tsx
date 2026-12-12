@@ -49,7 +49,7 @@ export function EventTicketCard({
       }`}
     >
       {/* Top stub: date, category, availability */}
-      <div className="p-5 sm:p-6 pb-4 flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-line">
+      <div className="p-5 sm:p-6 pb-4 flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-line/60">
         <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-text-dim">
           <Calendar className="w-3.5 h-3.5 text-accent" />
           <span>{formatEventDate(event.startsAt)}</span>
@@ -87,18 +87,18 @@ export function EventTicketCard({
         </div>
 
         <div className="flex items-center justify-between gap-4 pt-2">
-          <div>
-            <span className="block text-xs text-text-dim">Ticket price</span>
+          <div className="flex items-baseline gap-1">
             <span className="font-display text-2xl font-bold text-text">
               {formatCents(event.priceCents)}
             </span>
+            <span className="text-xs text-text-dim">/ seat</span>
           </div>
 
           <button
             type="button"
             disabled={disabled}
             onClick={(e) => onBook(event, e.currentTarget)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-input bg-accent text-accent-ink font-semibold text-sm hover:brightness-110 transition active:scale-[0.98] motion-reduce:active:scale-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-input bg-accent text-accent-ink font-semibold text-sm hover:brightness-110 transition active:scale-[0.98] motion-reduce:active:scale-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
           >
             <Ticket className="w-4 h-4" />
             <span>{ctaLabel}</span>
