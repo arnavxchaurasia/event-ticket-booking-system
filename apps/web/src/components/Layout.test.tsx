@@ -153,4 +153,25 @@ describe('Layout mobile navigation (WO-093)', () => {
     const header = screen.getByRole('banner');
     expect(header.className).not.toMatch(/transition-all|duration-/);
   });
+
+  it('uses document.startViewTransition for circular reveal when supported and motion is allowed (WO-UI)', async () => {
+    const user = userEvent.setup();
+    const startViewTransition = vi.fn((cb: () => void) => {
+      cb();
+      return { ready: Promise.resolve(), finished: Promise.resolve() };
+    });
+    Object.defineProperty(document, 'startViewTransition', {
+      value: startViewTransition,
+      writable: true,
+      configurable: true,
+    });
+
+    renderLayout({ isAuthenticated: false, isAdmin: false });
+    await user.click(screen.getByRole('button', { name: /switch to light theme/i }));
+
+    expect(startViewTransition).toHaveBeenCalledTimes(1);
+    expect(document.documentElement.dataset.theme).toBe('light');
+
+    delete (document as unknown as { startViewTransition?: unknown }).startViewTransition;
+  });
 });

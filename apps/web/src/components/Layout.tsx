@@ -169,10 +169,10 @@ export function Layout() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={toggleTheme}
+              onClick={(e) => toggleTheme(e)}
               aria-label={themeToggleLabel}
               aria-pressed={theme === 'light'}
-              className="p-2 rounded-input border border-line bg-surface hover:bg-surface-2 text-text transition-colors active:scale-[0.98] motion-reduce:active:scale-100"
+              className="w-9 h-9 rounded-full border border-line bg-surface hover:bg-surface-2 hover:scale-105 text-text flex items-center justify-center transition-all duration-200 active:scale-95 motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
             >
               {theme === 'light' ? (
                 <Moon className="w-4 h-4 sm:w-4 sm:h-4" />
