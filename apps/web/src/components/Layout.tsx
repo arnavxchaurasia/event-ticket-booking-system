@@ -4,6 +4,8 @@ import { LogOut, Menu, ShieldCheck, Ticket, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 
+const FOOTER_YEAR = new Date().getFullYear();
+
 export function Layout() {
   const { isAuthenticated, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
@@ -226,6 +228,21 @@ export function Layout() {
           <Outlet />
         </ErrorBoundary>
       </main>
+
+      <footer className="border-t border-line mt-auto">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-text-dim">
+          <Link
+            to="/"
+            className="flex items-center gap-2 font-display font-bold text-text hover:text-accent transition-colors"
+          >
+            <span className="w-5 h-5 rounded bg-accent text-accent-ink flex items-center justify-center">
+              <Ticket className="w-3 h-3" />
+            </span>
+            <span>Stubhouse</span>
+          </Link>
+          <p>© {FOOTER_YEAR} Stubhouse — a demo event booking system.</p>
+        </div>
+      </footer>
     </div>
   );
 }
