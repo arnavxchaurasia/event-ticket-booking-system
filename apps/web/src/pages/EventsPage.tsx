@@ -282,33 +282,49 @@ export function EventsPage() {
       )}
 
       {/* Error State */}
-      {isError && (
-        <div
-          role="alert"
-          className="p-6 rounded-card bg-surface border border-stop/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-stop mt-0.5 shrink-0" />
-            <div>
-              <h2 className="font-display font-bold text-lg text-text">
-                Couldn&apos;t load events
-              </h2>
-              <p className="text-sm text-text-dim mt-1">
-                {error instanceof ApiError
-                  ? error.message
-                  : 'Something went wrong while contacting the box office.'}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            className="px-4 py-2 rounded-input bg-surface-2 border border-line text-sm font-medium hover:border-text-dim transition"
+      {isError && (() => {
+        const isFilterValidationError =
+          error instanceof ApiError && error.code === 'VALIDATION_ERROR';
+        return (
+          <div
+            role="alert"
+            className="p-6 rounded-card bg-surface border border-stop/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
-            Try again
-          </button>
-        </div>
-      )}
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-stop mt-0.5 shrink-0" />
+              <div>
+                <h2 className="font-display font-bold text-lg text-text">
+                  {isFilterValidationError
+                    ? 'Invalid filter range'
+                    : "Couldn't load events"}
+                </h2>
+                <p className="text-sm text-text-dim mt-1">
+                  {error instanceof ApiError
+                    ? error.message
+                    : 'Something went wrong while contacting the box office.'}
+                </p>
+              </div>
+            </div>
+            {isFilterValidationError ? (
+              <button
+                type="button"
+                onClick={() => setFilters(INITIAL_FILTERS)}
+                className="px-4 py-2 rounded-input bg-surface-2 border border-line text-sm font-medium hover:border-text-dim transition"
+              >
+                Clear filters
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="px-4 py-2 rounded-input bg-surface-2 border border-line text-sm font-medium hover:border-text-dim transition"
+              >
+                Try again
+              </button>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Empty State */}
       {!isLoading && !isError && events.length === 0 && (

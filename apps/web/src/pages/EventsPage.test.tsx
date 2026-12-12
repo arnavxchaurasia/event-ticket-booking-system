@@ -153,4 +153,27 @@ describe('EventsPage (WO-094)', () => {
     expect(mockApiRequest.mock.calls[1]?.[0]).toContain('/events/search?');
     expect(mockApiRequest.mock.calls[1]?.[0]).toContain('name=rock');
   });
+
+  it('shows invalid filter range state on 400 VALIDATION_ERROR and recovers via Clear filters', async () => {
+    const user = userEvent.setup();
+    mockApiRequest
+      .mockResolvedValueOnce({ data: [makeEvent('1', 'Rock Night')], nextCursor: null })
+      .mockRejectedValueOnce(
+        new ApiError(400, 'VALIDATION_ERROR', 'minPriceCents must not exceed maxPriceCents'),
+      )
+      .mockResolvedValueOnce({ data: [makeEvent('1', 'Rock Night')], nextCursor: null });
+
+    renderEventsPage();
+    expect(await screen.findByText('Rock Night')).toBeInTheDocument();
+
+    const searchInput = screen.getByRole('searchbox', { name: /search events/i });
+    await user.type(searchInput, 'rock');
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/invalid filter range/i);
+    expect(alert).not.toHaveTextContent(/couldn't load events/i);
+
+    await user.click(screen.getByRole('button', { name: /clear filters/i }));
+    expect(await screen.findByText('Rock Night')).toBeInTheDocument();
+  });
 });
