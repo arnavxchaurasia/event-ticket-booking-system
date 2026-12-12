@@ -385,7 +385,7 @@ export function AdminPage() {
                         addSeatsMutation.mutate({ id: evt.id, count });
                       }
                     }}
-                    className="px-3 py-1.5 rounded-input border border-line bg-surface-2 hover:border-text-dim text-xs font-semibold"
+                    className="min-h-[40px] px-3 py-1.5 rounded-input border border-line bg-surface-2 hover:border-text-dim text-xs font-semibold transition active:scale-[0.98] motion-reduce:active:scale-100 disabled:opacity-40"
                   >
                     Add seats
                   </button>
@@ -395,7 +395,7 @@ export function AdminPage() {
                       editingId === evt.id ? setEditingId(null) : startEditing(evt)
                     }
                     aria-label={`Edit ${evt.name}`}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-input border border-line bg-surface-2 hover:border-text-dim text-xs font-semibold"
+                    className="min-h-[40px] inline-flex items-center gap-1 px-3 py-1.5 rounded-input border border-line bg-surface-2 hover:border-text-dim text-xs font-semibold transition active:scale-[0.98] motion-reduce:active:scale-100"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                     <span>Edit</span>

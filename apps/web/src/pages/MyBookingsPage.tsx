@@ -209,7 +209,7 @@ export function MyBookingsPage() {
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-line">
+                    <div className="flex items-center justify-between pt-3 border-t border-line/60">
                       <div>
                         <span className="text-xs text-text-dim block">
                           {booking.tickets}{' '}
@@ -226,7 +226,7 @@ export function MyBookingsPage() {
                           type="button"
                           disabled={cancelMutation.isPending}
                           onClick={() => cancelMutation.mutate(booking.id)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-input border border-stop/40 bg-stop/10 text-stop text-sm font-semibold hover:bg-stop/20 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-input border border-stop/40 bg-stop/10 text-stop text-sm font-semibold hover:bg-stop/20 active:scale-[0.98] motion-reduce:active:scale-100 transition disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <XCircle className="w-4 h-4" />
                           <span>Cancel</span>
