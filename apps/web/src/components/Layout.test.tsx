@@ -125,6 +125,7 @@ describe('Layout mobile navigation (WO-093)', () => {
     renderLayout({ isAuthenticated: false, isAdmin: false });
     const header = screen.getByRole('banner');
     expect(header).toHaveAttribute('data-scrolled', 'false');
+    expect(header.className).toContain('h-20');
 
     const eventsLink = screen.getByRole('link', { name: /^events$/i });
     expect(eventsLink).toHaveAttribute('aria-current', 'page');
@@ -135,6 +136,21 @@ describe('Layout mobile navigation (WO-093)', () => {
     });
 
     expect(header).toHaveAttribute('data-scrolled', 'true');
+    expect(header.className).toContain('h-20');
+
+    // Hysteresis: staying at 20px does not flip back immediately
+    act(() => {
+      Object.defineProperty(window, 'scrollY', { value: 20, writable: true, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(header).toHaveAttribute('data-scrolled', 'true');
+
+    // Dropping below 12px exits scrolled state
+    act(() => {
+      Object.defineProperty(window, 'scrollY', { value: 8, writable: true, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(header).toHaveAttribute('data-scrolled', 'false');
   });
 
   it('omits animated transition classes when prefers-reduced-motion is reduce (WO-UI)', () => {

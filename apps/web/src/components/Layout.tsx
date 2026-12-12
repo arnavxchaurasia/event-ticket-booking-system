@@ -7,7 +7,8 @@ import { animatePopover, prefersReducedMotion } from '../lib/motion.ts';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 
 const FOOTER_YEAR = new Date().getFullYear();
-const SCROLL_THRESHOLD_PX = 24;
+const SCROLL_ENTER_PX = 36;
+const SCROLL_EXIT_PX = 12;
 
 export function Layout() {
   const { isAuthenticated, isAdmin, logout } = useAuth();
@@ -15,7 +16,7 @@ export function Layout() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(() =>
-    typeof window !== 'undefined' ? window.scrollY > SCROLL_THRESHOLD_PX : false,
+    typeof window !== 'undefined' ? window.scrollY > SCROLL_ENTER_PX : false,
   );
   const reducedMotion = prefersReducedMotion();
 
@@ -31,16 +32,24 @@ export function Layout() {
 
   useEffect(() => {
     let rafId = 0;
+    let scheduled = false;
 
     function updateScroll() {
-      rafId = 0;
-      const scrolled = window.scrollY > SCROLL_THRESHOLD_PX;
-      setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
+      const y = window.scrollY;
+      setIsScrolled((prev) => {
+        if (!prev && y > SCROLL_ENTER_PX) return true;
+        if (prev && y < SCROLL_EXIT_PX) return false;
+        return prev;
+      });
     }
 
     function onScroll() {
-      if (rafId !== 0) return;
-      rafId = window.requestAnimationFrame(updateScroll);
+      if (scheduled) return;
+      scheduled = true;
+      rafId = window.requestAnimationFrame(() => {
+        scheduled = false;
+        updateScroll();
+      });
     }
 
     updateScroll();
@@ -89,17 +98,15 @@ export function Layout() {
   }, [mobileOpen]);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `nav-link-underline text-sm font-medium transition-colors px-3.5 py-1.5 rounded-full ${
-      isActive
-        ? 'text-text bg-surface border border-line/80 shadow-sm'
-        : 'text-text-dim hover:text-text'
+    `nav-link-underline text-sm font-medium transition-colors px-3.5 py-1.5 rounded-full ${isActive
+      ? 'text-text bg-surface border border-line/80 shadow-sm'
+      : 'text-text-dim hover:text-text'
     }`;
 
   const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `block w-full text-left text-sm font-medium transition-colors px-3.5 py-2.5 rounded-input ${
-      isActive
-        ? 'bg-surface-2 text-text border border-line'
-        : 'text-text-dim hover:text-text hover:bg-surface-2/60'
+    `block w-full text-left text-sm font-medium transition-colors px-3.5 py-2.5 rounded-input ${isActive
+      ? 'bg-surface-2 text-text border border-line'
+      : 'text-text-dim hover:text-text hover:bg-surface-2/60'
     }`;
 
   const themeToggleLabel =
@@ -114,14 +121,12 @@ export function Layout() {
       <header
         ref={headerRef}
         data-scrolled={isScrolled ? 'true' : 'false'}
-        className={`sticky z-30 w-full ${headerTransitionClass} ${
-          isScrolled
-            ? 'top-0 md:top-3 md:px-4'
-            : 'top-0'
+        className={`sticky top-0 z-30 w-full h-20 flex items-start md:items-center ${headerTransitionClass} ${
+          isScrolled ? 'md:px-4' : ''
         }`}
       >
         <div
-          className={`mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 ${headerTransitionClass} ${
+          className={`w-full mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 ${headerTransitionClass} ${
             isScrolled
               ? 'max-w-5xl h-14 bg-ink/85 backdrop-blur-xl border-b md:border border-line/90 md:rounded-2xl shadow-lg'
               : 'max-w-6xl h-20 bg-transparent border-b border-transparent'
@@ -133,11 +138,10 @@ export function Layout() {
             className="group flex items-center gap-2.5 font-display font-bold text-xl tracking-tight text-text shrink-0"
           >
             <span
-              className={`w-8 h-8 rounded-input bg-accent text-accent-ink flex items-center justify-center shadow-sm ${
-                reducedMotion
-                  ? ''
-                  : 'transition-transform duration-200 group-hover:scale-105 group-hover:shadow-md'
-              }`}
+              className={`w-8 h-8 rounded-input bg-accent text-accent-ink flex items-center justify-center shadow-sm ${reducedMotion
+                ? ''
+                : 'transition-transform duration-200 group-hover:scale-105 group-hover:shadow-md'
+                }`}
             >
               <Ticket className="w-4 h-4" />
             </span>
