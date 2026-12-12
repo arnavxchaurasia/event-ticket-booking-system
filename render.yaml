@@ -15,8 +15,10 @@ services:
     rootDir: apps/api
     plan: free
     buildCommand: npm install && npx prisma7 generate && npm run build
-    # migrate deploy is idempotent — safe to run on every boot
-    startCommand: npx prisma7 migrate deploy && node dist/main
+    # migrate deploy is idempotent; db:seed bootstraps the admin from
+    # ADMIN_BOOTSTRAP_* (idempotent, and skips when unset). Both run on every
+    # boot; seed is best-effort (|| true) so it can never block startup.
+    startCommand: npx prisma7 migrate deploy && (npm run db:seed || true) && node dist/main
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION

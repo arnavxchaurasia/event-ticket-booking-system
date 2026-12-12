@@ -39,18 +39,14 @@ The API and SPA each need the other's URL, so there's one back-fill after the fi
 3. **booking-web** → Environment → set `VITE_API_URL` to the API URL + `/api` → **Manual Deploy**
    (it's a build-time variable, so the SPA must rebuild).
 
-### 4. Create the admin user
-The API applies migrations automatically on boot (`prisma7 migrate deploy`). The seed that
-creates the admin is a one-off:
+### 4. Admin user — automatic
+On every boot the API runs `prisma7 migrate deploy` (schema) and then `npm run db:seed`,
+which creates the admin from `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD`. It's
+idempotent (a no-op once the admin exists) and best-effort (a seed hiccup can't block
+startup), so just set those two env vars on **booking-api** (step 2) and the admin is ready
+after the first deploy — **no shell needed** (Render's Shell is a paid feature anyway).
 
-- Set `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` on **booking-api** (step 2).
-- booking-api → **Shell** tab → run:
-  ```bash
-  npm run db:seed
-  ```
-  It prints `Admin user created.` (and is a no-op if the admin already exists).
-
-Regular users can self-register in the UI; only the admin is bootstrapped this way.
+Regular users self-register in the UI; only the admin is bootstrapped this way.
 
 ### 5. Smoke test
 - `https://<api-url>/api/health` → `200`
