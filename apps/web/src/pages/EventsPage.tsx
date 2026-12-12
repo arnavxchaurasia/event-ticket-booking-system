@@ -40,6 +40,7 @@ export function EventsPage() {
   const [showFilters, setShowFilters] = useState(false);
 
   const [selectedEvent, setSelectedEvent] = useState<EventDto | null>(null);
+  const [slowLoad, setSlowLoad] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
   const filterRef = useRef<HTMLDivElement | null>(null);
@@ -124,6 +125,15 @@ export function EventsPage() {
     if (events.length === 0) return;
     return animateStagger(gridRef.current);
   }, [events.length]);
+
+  useEffect(() => {
+    if (!isLoading) {
+      const id = window.setTimeout(() => setSlowLoad(false), 0);
+      return () => window.clearTimeout(id);
+    }
+    const timer = window.setTimeout(() => setSlowLoad(true), 2500);
+    return () => window.clearTimeout(timer);
+  }, [isLoading]);
 
   function handleBookClick(event: EventDto, trigger: HTMLButtonElement) {
     if (!isAuthenticated) {
@@ -312,6 +322,11 @@ export function EventsPage() {
               <div className="h-10 w-28 rounded bg-surface-2 ml-auto" />
             </div>
           ))}
+          {slowLoad && (
+            <p className="md:col-span-3 text-center text-xs text-text-dim pt-2">
+              Waking up the box office API (Render free tier · 0.1 vCPU) — initial load may take a few seconds…
+            </p>
+          )}
         </div>
       )}
 

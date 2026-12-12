@@ -5,8 +5,9 @@ static **React/Vite SPA** (`apps/web`). The included [`render.yaml`](./render.ya
 all three on [Render](https://render.com) from this one repo. Any Postgres + Node host works
 the same way — the commands and env vars below are the whole contract.
 
-> Because this is an assessment, the steps use Render's **free** tier. Free web services
-> sleep after ~15 min idle and cold-start on the next request (a few seconds) — fine for a demo.
+> Because this is an assessment, the steps use Render's **free tier (`0.1` vCPU, 512 MB RAM)**.
+> Free web services sleep after ~15 min idle and cold-start on the next request, so initial API
+> responses and cold-start queries may take several seconds — fine for a demo.
 
 ---
 

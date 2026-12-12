@@ -71,6 +71,8 @@ A [`render.yaml`](./render.yaml) blueprint provisions Postgres + the API + the s
 [Render](https://render.com) from this repo in one step. Full walkthrough (including any
 Postgres + Node host) in [`DEPLOY.md`](./DEPLOY.md).
 
+> **Note on Live Demo Performance:** The hosted Render deployment runs on Render's **free tier (`0.1` vCPU, 512 MB RAM)** and spins down after ~15 minutes of inactivity, so cold starts and initial API requests may take a few seconds to load.
+
 ## Test Report
 
 | Suite | Command | Result |
